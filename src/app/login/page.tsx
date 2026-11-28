@@ -1,20 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { resolvePostLoginPath } from "@/lib/auth/redirect";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const router = useRouter();
+  const [signupHref, setSignupHref] = useState("/signup");
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("error") === "auth-callback") {
+    const searchParams = new URLSearchParams(window.location.search);
+    if (searchParams.get("error") === "auth-callback") {
       setError("That email link is invalid or expired. Request a new one and try again.");
+    }
+    if (searchParams.get("next") === "/guest-post") {
+      setSignupHref("/signup?next=%2Fguest-post");
     }
   }, []);
 
@@ -34,8 +38,9 @@ export default function Login() {
         return;
       }
 
-      router.replace("/dashboard");
-      router.refresh();
+      const requestedPath = new URLSearchParams(window.location.search).get("next");
+      const nextPath = resolvePostLoginPath(requestedPath);
+      window.location.assign(`/welcome?next=${encodeURIComponent(nextPath)}`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to log in. Please try again.");
     } finally {
@@ -74,7 +79,7 @@ export default function Login() {
         <button className="button button-full" disabled={busy}>
           {busy ? "Signing in…" : "Log in"}
         </button>
-        <p className="auth-switch">New here? <Link href="/signup">Create an account</Link></p>
+        <p className="auth-switch">New here? <Link href={signupHref}>Create an account</Link></p>
       </form>
     </div>
   );

@@ -6,6 +6,7 @@ import { updateSiteSettings } from "@/app/admin/settings-actions";
 import { createCategory, deleteCategory, updateCategory } from "@/app/admin/category-actions";
 import ContactMessageControls from "@/app/admin/ContactMessageControls";
 import CategoryForm from "@/app/admin/CategoryForm";
+import GuestPostFaqManager from "@/app/admin/GuestPostFaqManager";
 import MediaLibrary from "@/app/admin/MediaLibrary";
 import PostForm from "@/app/admin/PostForm";
 import ReviewControls from "@/app/admin/ReviewControls";
@@ -18,6 +19,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { parseResearchCategories } from "@/lib/categories";
 import { isProjectRecord } from "@/lib/projects";
 import type { AdminUser } from "@/lib/users";
+import type { GuestPostFaq } from "@/lib/guest-post-faqs";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSiteSettings } from "@/lib/settings";
 import { resolveCoverImageUrl } from "@/lib/author-media";
@@ -54,6 +56,14 @@ const statusMessages: Record<string, string> = {
   "category-duplicate": "A category with that name or slug already exists.",
   "category-in-use": "This category is still used by one or more articles.",
   "category-failed": "The category could not be saved. Please try again.",
+  "faq-created": "Guest post FAQ created.",
+  "faq-updated": "Guest post FAQ updated.",
+  "faq-deleted": "Guest post FAQ deleted.",
+  "faq-generated": "FAQ suggestions were generated as drafts. Review them before publishing.",
+  "faq-generated-none": "No new FAQ suggestions were generated because the templates already exist.",
+  "faq-invalid": "Check the FAQ question, answer, display order, and status.",
+  "faq-duplicate": "An FAQ with that question already exists.",
+  "faq-failed": "The guest post FAQ could not be saved. Please try again.",
   "review-updated": "The publication review decision was saved.",
   "review-updated-email-unconfigured": "The review decision was saved. Email delivery is not configured; the author still has an in-app notification.",
   "review-updated-email-failed": "The review decision was saved, but its email notification could not be delivered. The author still has an in-app notification.",
@@ -81,6 +91,15 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
     throw new Error(`Unable to load research categories: ${categoriesError.message}`);
   }
   const categories = parseResearchCategories(categoryRows);
+  const { data: faqRows, error: faqsError } = await supabase
+    .from("guest_post_faqs")
+    .select("id, question, answer, status, sort_order, created_at")
+    .order("sort_order")
+    .order("created_at");
+  if (faqsError) {
+    throw new Error(`Unable to load guest post FAQs: ${faqsError.message}`);
+  }
+  const guestPostFaqs = (faqRows ?? []) as GuestPostFaq[];
   const parsedUsersPage = Number(usersPageValue);
   const usersPage = Number.isSafeInteger(parsedUsersPage) && parsedUsersPage > 0
     ? parsedUsersPage
@@ -216,6 +235,15 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           <p>Only publish factual claims with verifiable sources. Use the separate research fields to label facts, findings, opinions, and proposed solutions.</p>
           <PostForm action={createPost} categories={categories} />
         </div>
+        <section className="section-inner" id="guest-post-faqs" aria-labelledby="guest-post-faqs-heading">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">CONTRIBUTOR GUIDANCE</p>
+              <h2 id="guest-post-faqs-heading">Guest post FAQs</h2>
+            </div>
+          </div>
+          <GuestPostFaqManager faqs={guestPostFaqs} />
+        </section>
         <div className="section-heading" id="review-queue">
           <div>
             <p className="eyebrow">MODERATION</p>
