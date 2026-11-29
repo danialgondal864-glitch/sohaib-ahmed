@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { resolvePostLoginPath } from "@/lib/auth/redirect";
 
 export default function Signup() {
   const [name, setName] = useState("");
@@ -13,7 +13,13 @@ export default function Signup() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [resending, setResending] = useState(false);
-  const router = useRouter();
+  const [loginHref, setLoginHref] = useState("/login");
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("next") === "/guest-post") {
+      setLoginHref("/login?next=%2Fguest-post");
+    }
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -21,6 +27,9 @@ export default function Signup() {
     setError("");
     setMessage("");
     const signupEmail = email.trim();
+    const nextPath = resolvePostLoginPath(new URLSearchParams(window.location.search).get("next"));
+    const callbackUrl = new URL("/auth/callback", window.location.origin);
+    callbackUrl.searchParams.set("next", nextPath);
 
     try {
       const { data, error: signUpError } = await createClient().auth.signUp({
@@ -28,7 +37,7 @@ export default function Signup() {
         password,
         options: {
           data: { full_name: name },
-          emailRedirectTo: new URL("/auth/callback", window.location.origin).toString()
+          emailRedirectTo: callbackUrl.toString()
         }
       });
 
@@ -38,8 +47,7 @@ export default function Signup() {
       }
 
       if (data.session) {
-        router.replace("/dashboard");
-        router.refresh();
+        window.location.assign(`/welcome?next=${encodeURIComponent(nextPath)}`);
         return;
       }
 
@@ -61,13 +69,16 @@ export default function Signup() {
     setResending(true);
     setError("");
     setMessage("");
+    const nextPath = resolvePostLoginPath(new URLSearchParams(window.location.search).get("next"));
+    const callbackUrl = new URL("/auth/callback", window.location.origin);
+    callbackUrl.searchParams.set("next", nextPath);
 
     try {
       const { error: resendError } = await createClient().auth.resend({
         type: "signup",
         email: resendEmail,
         options: {
-          emailRedirectTo: new URL("/auth/callback", window.location.origin).toString()
+          emailRedirectTo: callbackUrl.toString()
         }
       });
 
@@ -140,7 +151,7 @@ export default function Signup() {
         >
           {resending ? "Sending…" : "Resend confirmation email"}
         </button>
-        <p className="auth-switch">Already registered? <Link href="/login">Log in</Link></p>
+        <p className="auth-switch">Already registered? <Link href={loginHref}>Log in</Link></p>
       </form>
     </div>
   );
