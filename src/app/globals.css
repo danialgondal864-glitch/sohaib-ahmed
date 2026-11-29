@@ -473,24 +473,15 @@
   font-size: 13px;
 }
 
-.welcome-avatar-placeholder {
+.welcome-avatar {
   width: 150px;
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
+  height: 150px;
+  display: block;
   border: 1px solid #3882a6;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 25%, #2d7797, #12263b 70%);
+  object-fit: cover;
+  object-position: center top;
   box-shadow: 0 0 34px #2c9bc333;
-  color: #e8f7ff;
-  font-size: 39px;
-  font-weight: 800;
-  letter-spacing: -2px;
-}
-
-.welcome-photo-note {
-  color: #91a5ba;
-  font-size: 11px;
 }
 
 .welcome-social-links,
@@ -632,8 +623,9 @@
     grid-template-columns: 1fr;
   }
 
-  .welcome-avatar-placeholder {
+  .welcome-avatar {
     width: 112px;
+    height: 112px;
   }
 
   .welcome-skill-groups,

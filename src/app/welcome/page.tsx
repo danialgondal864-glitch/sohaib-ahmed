@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import NextImage from "next/image";
 import { ArrowRight, BookOpenText, Image, Mic2, Video } from "lucide-react";
 import { completeOnboarding } from "@/app/welcome/actions";
 import { requireUser } from "@/lib/auth/user";
@@ -101,14 +102,19 @@ export default async function WelcomePage({ searchParams }: WelcomePageProps) {
             <p>Meet the person behind the platform, explore ways to contribute, and find the right next step.</p>
           </div>
           <div className="welcome-profile-card panel">
-            <div className="welcome-avatar-placeholder" role="img" aria-label="Portrait photo placeholder for Sohaib Ahmed Gondal">
-              SA
-            </div>
+            <NextImage
+              className="welcome-avatar"
+              src="/images/sohaib-portrait.webp"
+              alt="Sohaib Ahmed Gondal"
+              width={800}
+              height={1200}
+              sizes="(max-width: 620px) 112px, 150px"
+              priority
+            />
             <div>
               <p className="eyebrow">MEET THE HOST</p>
               <h2>Sohaib Ahmed Gondal</h2>
               <p>{profile.summary}</p>
-              <span className="welcome-photo-note">Portrait placeholder — replace when the photo is provided.</span>
               <div className="welcome-social-links">
                 {socialLinks.map((link) => (
                   <a key={link.label} href={link.url} target="_blank" rel="noopener noreferrer">
