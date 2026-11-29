@@ -858,3 +858,29 @@
     flex-basis: 112px;
   }
 }
+
+.dashboard-profile-panel .success,
+.dashboard-profile-panel .error {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-profile-panel .success {
+  border-color: rgba(130, 230, 176, .4);
+  background: rgba(130, 230, 176, .1);
+  color: #82e6b0;
+}
+
+.dashboard-profile-panel .error {
+  border-color: rgba(255, 154, 154, .4);
+  background: rgba(255, 154, 154, .1);
+  color: #ff9a9a;
+}
