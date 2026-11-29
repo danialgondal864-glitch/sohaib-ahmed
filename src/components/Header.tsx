@@ -5,6 +5,32 @@ import { getOptionalUser } from "@/lib/auth/user";
 
 export default async function Header() {
   const session = await getOptionalUser();
+  let displayName: string | null = null;
+  let avatarUrl: string | null = null;
+
+  if (session) {
+    const { data: profile, error } = await session.supabase
+      .from("profiles")
+      .select("display_name, full_name, avatar_url")
+      .eq("id", session.user.id)
+      .maybeSingle();
+
+    if (error) {
+      throw new Error(`Unable to load account display name: ${error.message}`);
+    }
+
+    const metadataName = typeof session.user.user_metadata?.full_name === "string"
+      ? session.user.user_metadata.full_name.trim()
+      : "";
+    const emailName = session.user.email?.split("@")[0]?.trim() ?? "";
+    displayName = [
+      profile?.display_name,
+      profile?.full_name,
+      metadataName,
+      emailName
+    ].find((name) => typeof name === "string" && name.trim().length > 0)?.trim() ?? "Account";
+    avatarUrl = profile?.avatar_url ?? null;
+  }
 
   return (
     <header className="site-header">
@@ -13,7 +39,11 @@ export default async function Header() {
           <span className="brand-mark"><Terminal size={19} /></span>
           <span>SOHAIB<span className="accent">.</span></span>
         </Link>
-        <HeaderMenu isAuthenticated={Boolean(session)} />
+        <HeaderMenu
+          isAuthenticated={Boolean(session)}
+          displayName={displayName}
+          avatarUrl={avatarUrl}
+        />
       </div>
     </header>
   );

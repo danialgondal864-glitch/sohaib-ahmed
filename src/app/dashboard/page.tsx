@@ -2,10 +2,24 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import ArticleCard from "@/components/ArticleCard";
+import DashboardProfileForm from "@/components/DashboardProfileForm";
 import type { PostCardData } from "@/lib/posts";
 import { getSupabasePublishableKey, getSupabaseUrl } from "@/lib/supabase/public-env";
+import { logout } from "@/app/auth/actions";
 
-export default async function Dashboard() {
+const PROFILE_STATUS_MESSAGES: Record<string, string> = {
+  "profile-saved": "Your profile was saved.",
+  "profile-invalid": "Check the profile fields and try again.",
+  "profile-failed": "Your profile could not be saved. Please try again.",
+  "profile-cleanup-failed": "Your profile was saved, but the previous avatar could not be removed."
+};
+
+export default async function Dashboard({
+  searchParams
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
+  const { status } = await searchParams;
   if (!getSupabaseUrl() || !getSupabasePublishableKey()) {
     redirect("/login");
   }
@@ -25,24 +39,13 @@ export default async function Dashboard() {
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("role")
+    .select("role, display_name, full_name, bio, website_url, avatar_url")
     .eq("id", user.id)
     .maybeSingle();
   if (profileError) {
     throw new Error(`Unable to verify your account role: ${profileError.message}`);
   }
   const isAdmin = profile?.role === "admin";
-
-  async function logout() {
-    "use server";
-
-    const supabase = await createClient();
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      throw new Error(`Unable to sign out: ${error.message}`);
-    }
-    redirect("/");
-  }
 
   const { data: bookmarks, error: bookmarksError } = await supabase
     .from("bookmarks")
@@ -80,7 +83,13 @@ export default async function Dashboard() {
     });
   }
 
-  const displayName = user.user_metadata?.full_name || "there";
+  const profileDisplayName = [
+    profile?.display_name,
+    profile?.full_name,
+    user.user_metadata?.full_name,
+    user.email?.split("@")[0]
+  ].find((name) => typeof name === "string" && name.trim().length > 0)?.trim() ?? "";
+  const displayName = profileDisplayName || "there";
 
   return (
     <div className="page-shell container">
@@ -93,6 +102,24 @@ export default async function Dashboard() {
           <Link className="button" href="/admin">Open admin dashboard</Link>
         )}
       </div>
+      <section className="panel dashboard-profile-panel" aria-labelledby="profile-heading">
+        <div>
+          <p className="eyebrow">YOUR PROFILE</p>
+          <h2 id="profile-heading">Profile details</h2>
+        </div>
+        {status && PROFILE_STATUS_MESSAGES[status] && (
+          <p className={status === "profile-saved" ? "success" : "error"} role={status === "profile-saved" ? "status" : "alert"}>
+            {PROFILE_STATUS_MESSAGES[status]}
+          </p>
+        )}
+        <DashboardProfileForm
+          userId={user.id}
+          displayName={profileDisplayName}
+          bio={profile?.bio ?? ""}
+          websiteUrl={profile?.website_url ?? ""}
+          avatarUrl={profile?.avatar_url ?? null}
+        />
+      </section>
       <section className="section-inner" id="saved-articles">
         <div className="section-heading">
           <div>
