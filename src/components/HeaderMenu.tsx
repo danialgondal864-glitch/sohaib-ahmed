@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { HIRE_ME_HREF } from "@/lib/site-links";
+import { logout } from "@/app/auth/actions";
 
 const links = [
   ["Home", "/"],
@@ -13,12 +15,78 @@ const links = [
   ["Contact", "/contact"]
 ];
 
-export default function HeaderMenu({ isAuthenticated }: { isAuthenticated: boolean }) {
+type HeaderMenuProps = {
+  isAuthenticated: boolean;
+  displayName: string | null;
+  avatarUrl: string | null;
+};
+
+function AccountAvatar({ displayName, avatarUrl }: { displayName: string | null; avatarUrl: string | null }) {
+  const initials = (displayName ?? "A")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("") || "A";
+
+  return (
+    <span className="account-avatar" aria-hidden="true">
+      {avatarUrl ? (
+        <Image src={avatarUrl} alt="" width={30} height={30} sizes="30px" />
+      ) : (
+        initials
+      )}
+    </span>
+  );
+}
+
+export default function HeaderMenu({ isAuthenticated, displayName, avatarUrl }: HeaderMenuProps) {
   const [open, setOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
+  const accountTriggerRef = useRef<HTMLButtonElement>(null);
   const guestPostHref = isAuthenticated ? "/guest-post" : "/login?next=%2Fguest-post";
 
   function closeMenu() {
     setOpen(false);
+    setAccountMenuOpen(false);
+  }
+
+  useEffect(() => {
+    if (!accountMenuOpen) {
+      return;
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setAccountMenuOpen(false);
+        accountTriggerRef.current?.focus();
+      }
+    }
+
+    function handlePointerDown(event: PointerEvent) {
+      if (!accountMenuRef.current?.contains(event.target as Node)) {
+        setAccountMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [accountMenuOpen]);
+
+  function renderAccountLinks() {
+    return (
+      <>
+        <Link href="/dashboard" onClick={closeMenu}>Dashboard</Link>
+        <form action={logout}>
+          <button type="submit">Log out</button>
+        </form>
+      </>
+    );
   }
 
   return (
@@ -37,7 +105,13 @@ export default function HeaderMenu({ isAuthenticated }: { isAuthenticated: boole
         </div>
         <div className="mobile-auth-links">
           {isAuthenticated ? (
-            <Link href="/dashboard" onClick={closeMenu}>Dashboard</Link>
+            <div className="mobile-account">
+              <span className="mobile-account-identity">
+                <AccountAvatar displayName={displayName} avatarUrl={avatarUrl} />
+                <span className="account-display-name">{displayName}</span>
+              </span>
+              {renderAccountLinks()}
+            </div>
           ) : (
             <>
               <Link href="/login" onClick={closeMenu}>Log in</Link>
@@ -50,7 +124,27 @@ export default function HeaderMenu({ isAuthenticated }: { isAuthenticated: boole
       </nav>
       <div className="nav-actions">
         {isAuthenticated ? (
-          <Link className="dashboard-link" href="/dashboard">Dashboard</Link>
+          <div className="account-menu" ref={accountMenuRef}>
+            <button
+              className="account-menu-trigger"
+              type="button"
+              aria-expanded={accountMenuOpen}
+              aria-controls="header-account-menu"
+              onClick={() => setAccountMenuOpen(!accountMenuOpen)}
+              ref={accountTriggerRef}
+            >
+              <AccountAvatar displayName={displayName} avatarUrl={avatarUrl} />
+              <span className="account-menu-name">{displayName ?? "Account"}</span>
+            </button>
+            <div
+              className="account-menu-panel"
+              id="header-account-menu"
+              aria-label="Account options"
+              hidden={!accountMenuOpen}
+            >
+              {renderAccountLinks()}
+            </div>
+          </div>
         ) : (
           <>
             <Link className="login-link" href="/login">Log in</Link>

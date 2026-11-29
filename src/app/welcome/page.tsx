@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import NextImage from "next/image";
 import { ArrowRight, BookOpenText, Image, Mic2, Video } from "lucide-react";
 import { completeOnboarding } from "@/app/welcome/actions";
+import WelcomeVisitMarker from "@/app/welcome/WelcomeVisitMarker";
 import { requireUser } from "@/lib/auth/user";
 import { resolvePostLoginPath } from "@/lib/auth/redirect";
 import { profile } from "@/lib/data";
@@ -78,22 +79,13 @@ export default async function WelcomePage({ searchParams }: WelcomePageProps) {
   }
 
   const settings = await getSiteSettings();
-  const { error: seenError } = await supabase
-    .from("profiles")
-    .update({ onboarding_completed_at: new Date().toISOString() })
-    .eq("id", user.id)
-    .is("onboarding_completed_at", null);
-
-  if (seenError) {
-    throw new Error(`Unable to record the welcome page visit: ${seenError.message}`);
-  }
-
   const socialLinks = settings.socialLinks.filter((link) =>
     ["linkedin", "github"].includes(link.label.trim().toLowerCase())
   );
 
   return (
     <div className="welcome-page">
+      <WelcomeVisitMarker />
       <section className="welcome-hero">
         <div className="container welcome-hero-inner">
           <div className="welcome-intro">
