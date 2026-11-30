@@ -3,7 +3,7 @@ export const profile = {
   role: "Computer Science Graduate",
   headline: "Building reliable infrastructure. Exploring intelligent technologies.",
   summary: "Computer Science graduate from the University of Lahore with practical experience in Linux system administration, cloud deployment, DevOps workflows, and web application infrastructure. Skilled in managing cloud-based Linux servers via SSH, DNS and HTTPS routing, permissions and process management, containerization fundamentals, and production troubleshooting.",
-  careerObjective: "Seeking a System Administrator, Cloud Support, or Junior DevOps Engineer role to maintain secure, reliable IT infrastructure.",
+  careerObjective: "Available for freelance projects in cloud deployment, CI/CD, hosting, DNS and HTTPS.",
   email: "sohaibg446@gmail.com",
   phones: ["0321-5085443", "0314-3310064"],
   location: "Yusuf Town, 49 Tail, Sargodha, Punjab, Pakistan",
@@ -25,8 +25,7 @@ export const profile = {
     { degree: "Matriculation", school: "Air Base Inter College, Mushaf Sargodha", years: "2018–2020" }
   ],
   skills: [
-    { group: "Operating Systems", items: ["Linux (Ubuntu, CentOS)", "Windows Server"] },
-    { group: "System Administration", items: ["Linux Administration", "SSH & Remote Access", "File Permissions (chmod/chown)", "Process & Service Management", "Cron Jobs / Scheduling", "System Monitoring", "Basic Troubleshooting"] },
+    { group: "Linux administration", items: ["Linux (Ubuntu, CentOS)", "Windows Server", "SSH & Remote Access", "File Permissions", "Process & Service Management", "Cron Jobs / Scheduling", "System Monitoring", "Troubleshooting"] },
     { group: "Cloud & DevOps", items: ["AWS (EC2, S3, IAM)", "Oracle Cloud Infrastructure (OCI)", "Docker & Containerization", "Git & GitHub", "CI/CD Pipelines", "Vercel Cloud Deployment"] },
     { group: "Networking & Security", items: ["TCP/IP", "DNS Configuration", "HTTP/HTTPS", "Ports & Firewalls", "Virtualization Fundamentals", "IAM / Access Control", "Information Security Basics"] },
     { group: "Scripting and Tools", items: ["Python", "Bash/Shell Scripting", "JavaScript", "VS Code"] }
