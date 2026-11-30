@@ -11,7 +11,6 @@ const links = [
   ["Home", "/"],
   ["About", "/about"],
   ["Projects", "/projects"],
-  ["Research & Blogs", "/blogs"],
   ["Contact", "/contact"]
 ];
 
@@ -19,6 +18,7 @@ type HeaderMenuProps = {
   isAuthenticated: boolean;
   displayName: string | null;
   avatarUrl: string | null;
+  showBlogLink: boolean;
 };
 
 function AccountAvatar({ displayName, avatarUrl }: { displayName: string | null; avatarUrl: string | null }) {
@@ -40,7 +40,7 @@ function AccountAvatar({ displayName, avatarUrl }: { displayName: string | null;
   );
 }
 
-export default function HeaderMenu({ isAuthenticated, displayName, avatarUrl }: HeaderMenuProps) {
+export default function HeaderMenu({ isAuthenticated, displayName, avatarUrl, showBlogLink }: HeaderMenuProps) {
   const [open, setOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement>(null);
@@ -94,6 +94,9 @@ export default function HeaderMenu({ isAuthenticated, displayName, avatarUrl }: 
         {links.map(([name, href]) => (
           <Link key={href} href={href} onClick={closeMenu}>{name}</Link>
         ))}
+        {showBlogLink && (
+          <Link href="/blogs" onClick={closeMenu}>Research & Blogs</Link>
+        )}
         <div className="nav-cta-group">
           <Link className="hire-me-link" href={HIRE_ME_HREF} onClick={closeMenu}>
             Hire me

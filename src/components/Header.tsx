@@ -2,11 +2,26 @@ import Link from "next/link";
 import { Terminal } from "lucide-react";
 import HeaderMenu from "@/components/HeaderMenu";
 import { getOptionalUser } from "@/lib/auth/user";
+import { createClient } from "@/lib/supabase/server";
+import { getSupabasePublishableKey, getSupabaseUrl } from "@/lib/supabase/public-env";
 
 export default async function Header() {
   const session = await getOptionalUser();
   let displayName: string | null = null;
   let avatarUrl: string | null = null;
+  let showBlogLink = false;
+
+  if (getSupabaseUrl() && getSupabasePublishableKey()) {
+    const supabase = session?.supabase ?? await createClient();
+    const { count, error } = await supabase
+      .from("posts")
+      .select("id", { count: "exact", head: true })
+      .eq("published", true)
+      .eq("workflow_status", "published");
+    if (!error) {
+      showBlogLink = (count ?? 0) >= 3;
+    }
+  }
 
   if (session) {
     const { data: profile, error } = await session.supabase
@@ -43,6 +58,7 @@ export default async function Header() {
           isAuthenticated={Boolean(session)}
           displayName={displayName}
           avatarUrl={avatarUrl}
+          showBlogLink={showBlogLink}
         />
       </div>
     </header>

@@ -11,6 +11,13 @@ export default function MarkdownContent({ source }: { source: string }) {
         remarkPlugins={[remarkGfm, remarkBreaks]}
         rehypePlugins={[rehypeHighlight]}
         components={{
+          a({ href, children }) {
+            return (
+              <a href={href} target="_blank" rel="nofollow ugc noopener">
+                {children}
+              </a>
+            );
+          },
           img({ src, alt }) {
             return typeof src === "string" && src
               ? (

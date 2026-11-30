@@ -228,7 +228,7 @@ export default async function BlogPost({
       {contentType === "video" && post.video_url && (
         <section className="research-section">
           <h2>Watch this video</h2>
-          <a className="button" href={post.video_url} target="_blank" rel="noopener noreferrer">
+          <a className="button" href={post.video_url} target="_blank" rel="nofollow ugc noopener">
             Open video on its hosting platform ↗
           </a>
         </section>
@@ -258,7 +258,7 @@ export default async function BlogPost({
           <ol>
             {sources.map((source) => (
               <li key={source.url}>
-                <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>
+                <a href={source.url} target="_blank" rel="nofollow ugc noopener">{source.title}</a>
                 {source.publishedAt && <span className="muted"> · Published {source.publishedAt}</span>}
               </li>
             ))}
@@ -272,6 +272,11 @@ export default async function BlogPost({
         <p className="error" role="note">This article has factual research sections but no source links are attached yet.</p>
       )}
       <p className="fine-print">Research facts, findings, opinions, and proposed solutions are labeled separately. Sources are listed for verification.</p>
+      <section className="research-section">
+        <h2>Need help with cloud or DevOps?</h2>
+        <p>Get a free quote for cloud deployment, CI/CD, hosting, DNS or HTTPS.</p>
+        <Link className="button" href="/contact">Hire me</Link>
+      </section>
       {report === "reported" && <p className="success" role="status">Thank you. Your report was sent to the administrators.</p>}
       {report === "already-reported" && <p className="fine-print" role="status">You have already sent a report for this reason.</p>}
       {report === "report-failed" && <p className="error" role="status">The report could not be sent. Please try again later.</p>}

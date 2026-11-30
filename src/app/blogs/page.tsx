@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import ArticleExplorer from "@/components/ArticleExplorer";
 import { createClient } from "@/lib/supabase/server";
 import { parseResearchCategories } from "@/lib/categories";
@@ -31,6 +32,31 @@ function normalizeSearch(value: string | string[] | undefined): string {
     .replace(/[^a-zA-Z0-9 -]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  if (!getSupabaseUrl() || !getSupabasePublishableKey()) {
+    return {
+      title: "Research & Blogs | Sohaib Ahmed",
+      description: "Technology research, practical problem solving and publication updates.",
+      robots: { index: false, follow: true }
+    };
+  }
+
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("posts")
+    .select("id", { count: "exact", head: true })
+    .eq("published", true)
+    .eq("workflow_status", "published");
+
+  return {
+    title: "Research & Blogs | Sohaib Ahmed",
+    description: "Technology research, practical problem solving and publication updates.",
+    robots: (count ?? 0) < 3
+      ? { index: false, follow: true }
+      : { index: true, follow: true }
+  };
 }
 
 export default async function Blogs({ searchParams }: BlogsProps) {

@@ -110,7 +110,7 @@ export default async function PublicAuthorPage({ params, searchParams }: AuthorP
         <h1>{author.display_name}</h1>
         {author.bio && <p>{author.bio}</p>}
         {author.website_url && (
-          <a className="text-link" href={author.website_url} target="_blank" rel="noopener noreferrer">
+          <a className="text-link" href={author.website_url} target="_blank" rel="nofollow ugc noopener">
             Author website ↗
           </a>
         )}
