@@ -4,6 +4,13 @@ import { profile } from "@/lib/data";
 export const metadata: Metadata = {
   title: "About Sohaib Ahmed | Cloud and DevOps Engineer",
   description: "About Sohaib Ahmed, a cloud and DevOps engineer in Sargodha taking freelance deployment, CI/CD and DNS/HTTPS projects.",
+  alternates: { canonical: "/about" },
+  openGraph: {
+    title: "About Sohaib Ahmed",
+    description: "Freelance cloud and DevOps engineer in Sargodha, Pakistan.",
+    type: "website",
+    url: "/about"
+  }
 };
 
 export default function About() {

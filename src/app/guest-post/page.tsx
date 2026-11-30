@@ -7,7 +7,14 @@ import { serializeFaqStructuredData, type GuestPostFaq } from "@/lib/guest-post-
 
 export const metadata: Metadata = {
   title: "Guest Post | Share Your Story",
-  description: "Share useful technology research, articles, videos, or podcasts with the Sohaib Ahmed community."
+  description: "Share useful technology research, articles, videos, or podcasts with the Sohaib Ahmed community.",
+  alternates: { canonical: "/guest-post" },
+  openGraph: {
+    title: "Guest Post | Share Your Story",
+    description: "Share an original technology publication for administrator review.",
+    type: "website",
+    url: "/guest-post"
+  }
 };
 
 const benefits = [

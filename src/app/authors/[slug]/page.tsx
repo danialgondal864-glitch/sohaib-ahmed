@@ -41,7 +41,14 @@ export async function generateMetadata({ params }: AuthorPageProps): Promise<Met
   }
   return {
     title: author.display_name,
-    description: author.bio || `Publications by ${author.display_name}.`
+    description: author.bio || `Publications by ${author.display_name}.`,
+    alternates: { canonical: `/authors/${slug}` },
+    openGraph: {
+      title: author.display_name,
+      description: author.bio || `Publications by ${author.display_name}.`,
+      type: "profile",
+      url: `/authors/${slug}`
+    }
   };
 }
 

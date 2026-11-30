@@ -39,6 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
     return {
       title: "Research & Blogs | Sohaib Ahmed",
       description: "Technology research, practical problem solving and publication updates.",
+      alternates: { canonical: "/blogs" },
       robots: { index: false, follow: true }
     };
   }

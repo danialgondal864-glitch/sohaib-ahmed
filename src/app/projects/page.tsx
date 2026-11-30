@@ -1,7 +1,20 @@
 import "./projects.css";
+import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { freelanceProjects } from "@/lib/data";
+
+export const metadata: Metadata = {
+  title: "Cloud and DevOps Projects",
+  description: "Selected cloud deployment, infrastructure, CI/CD and web application projects by Sohaib Ahmed.",
+  alternates: { canonical: "/projects" },
+  openGraph: {
+    title: "Cloud and DevOps Projects",
+    description: "Selected work across cloud deployment and infrastructure.",
+    type: "website",
+    url: "/projects"
+  }
+};
 
 export default function Projects() {
   return (

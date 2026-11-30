@@ -1,5 +1,18 @@
+import type { Metadata } from "next";
 import { getSiteSettings } from "@/lib/settings";
 import ContactForm from "./ContactForm";
+
+export const metadata: Metadata = {
+  title: "Hire Sohaib Ahmed",
+  description: "Get a free quote for cloud deployment, CI/CD, hosting, DNS or HTTPS.",
+  alternates: { canonical: "/contact" },
+  openGraph: {
+    title: "Hire Sohaib Ahmed",
+    description: "Get a free quote for your cloud or DevOps project.",
+    type: "website",
+    url: "/contact"
+  }
+};
 
 export default async function Contact() {
   const settings = await getSiteSettings();

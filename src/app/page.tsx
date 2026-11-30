@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Cloud, Server, ShieldCheck, GitBranch, Terminal, Cpu } from "lucide-react";
 import Image from "next/image";
@@ -6,6 +7,18 @@ import { createClient } from "@/lib/supabase/server";
 import { getSiteSettings } from "@/lib/settings";
 import ArticleCard from "@/components/ArticleCard";
 import type { PostCardData } from "@/lib/posts";
+
+export const metadata: Metadata = {
+  title: "Sohaib Ahmed | Cloud and DevOps Engineer",
+  description: "Freelance cloud and DevOps engineer. I set up servers, CI/CD, DNS and HTTPS so your web app stays live and secure.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Sohaib Ahmed | Cloud and DevOps Engineer",
+    description: "I get your app online and keep it running.",
+    type: "website",
+    url: "/"
+  }
+};
 
 export default async function Home() {
   const settings = await getSiteSettings();

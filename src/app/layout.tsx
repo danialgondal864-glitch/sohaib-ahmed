@@ -8,9 +8,20 @@ import { getSiteSettings } from "@/lib/settings";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://sohaib-ahmed-five.vercel.app").replace(/\/+$/, "");
   return {
-    title: settings.siteTitle,
-    description: settings.seoDescription
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: "Sohaib Ahmed | Cloud and DevOps Engineer",
+      template: "%s | Sohaib Ahmed"
+    },
+    description: settings.seoDescription,
+    openGraph: {
+      title: "Sohaib Ahmed | Cloud and DevOps Engineer",
+      description: settings.seoDescription,
+      type: "website",
+      url: siteUrl
+    }
   };
 }
 
@@ -19,6 +30,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Person",
+              name: "Sohaib Ahmed",
+              jobTitle: "Cloud and DevOps engineer",
+              url: "https://sohaib-ahmed-five.vercel.app",
+              sameAs: [
+                "https://github.com/asifgondal786",
+                "https://linkedin.com/in/sohaib-ahmed-gondal-517a98225"
+              ]
+            })
+          }}
+        />
         <Header />
         <main>{children}</main>
         <Footer settings={settings} />
