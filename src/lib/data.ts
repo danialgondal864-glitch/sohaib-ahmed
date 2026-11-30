@@ -29,10 +29,10 @@ export const profile = {
     { group: "System Administration", items: ["Linux Administration", "SSH & Remote Access", "File Permissions (chmod/chown)", "Process & Service Management", "Cron Jobs / Scheduling", "System Monitoring", "Basic Troubleshooting"] },
     { group: "Cloud & DevOps", items: ["AWS (EC2, S3, IAM)", "Oracle Cloud Infrastructure (OCI)", "Docker & Containerization", "Git & GitHub", "CI/CD Pipelines", "Vercel Cloud Deployment"] },
     { group: "Networking & Security", items: ["TCP/IP", "DNS Configuration", "HTTP/HTTPS", "Ports & Firewalls", "Virtualization Fundamentals", "IAM / Access Control", "Information Security Basics"] },
-    { group: "Programming & Tools", items: ["Python (Basic)", "Bash/Shell Scripting (Basic)", "JavaScript (Basic)", "VS Code"] }
+    { group: "Scripting and Tools", items: ["Python", "Bash/Shell Scripting", "JavaScript", "VS Code"] }
   ],
   training: [
-    "Linux Administration (Basic)",
+    "Linux Administration",
     "AWS Cloud Practitioner (In Progress)",
     "Docker & Containerization (In Progress)",
     "Git & GitHub (Completed)",
