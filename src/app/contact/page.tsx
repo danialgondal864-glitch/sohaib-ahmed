@@ -34,6 +34,20 @@ export default async function Contact() {
           {settings.contactLocation && (
             <p><span className="muted">LOCATION</span><br />{settings.contactLocation}</p>
           )}
+          <p>
+            <span className="muted">LINKEDIN</span><br />
+            <a href="https://linkedin.com/in/sohaib-ahmed-gondal-517a98225" target="_blank" rel="noopener noreferrer">
+              linkedin.com/in/sohaib-ahmed-gondal-517a98225
+            </a>
+          </p>
+          <p>
+            <span className="muted">GITHUB</span><br />
+            <a href="https://github.com/asifgondal786" target="_blank" rel="noopener noreferrer">
+              github.com/asifgondal786
+            </a>
+          </p>
+          {/* TODO: add WhatsApp link */}
+          {/* TODO: add Calendly link */}
           <p className="fine-print">Public contact details can be updated in the administrator settings.</p>
         </div>
         <ContactForm contactEmail={settings.contactEmail} />
