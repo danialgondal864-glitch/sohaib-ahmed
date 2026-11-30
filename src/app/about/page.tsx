@@ -66,7 +66,6 @@ export default function About() {
         <div className="tag-row">
           {profile.training.map((training) => <span key={training}>{training}</span>)}
         </div>
-        <p className="fine-print">Course status is shown as stated in the supplied CV; no additional certifications are implied.</p>
       </section>
     </div>
   );

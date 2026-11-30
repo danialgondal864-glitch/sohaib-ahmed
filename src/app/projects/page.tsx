@@ -51,10 +51,7 @@ export default async function Projects() {
       <div className="page-intro">
         <p className="eyebrow">PROJECTS & TECHNICAL PORTFOLIO</p>
         <h1>Learning by <span className="gradient-text">building.</span></h1>
-        <p>
-          Selected practical work and infrastructure experience. Project details are based on the supplied CV
-          and information approved for publication.
-        </p>
+        <p>Selected practical work and infrastructure experience.</p>
       </div>
 
       <div className="project-list">
