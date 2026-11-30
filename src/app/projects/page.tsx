@@ -53,12 +53,8 @@ export default function Projects() {
                 >
                   Visit project <ArrowUpRight size={16} />
                 </a>
-              ) : (
-                <span className="button button-ghost" aria-disabled="true">
-                  Visit project
-                  {/* TODO: missing live project URL for {project.title} */}
-                </span>
-              )}
+              ) : null}
+              {/* TODO: missing live project URL for {project.title} */}
             </div>
           </article>
         ))}
