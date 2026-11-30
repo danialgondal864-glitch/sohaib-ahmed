@@ -65,6 +65,10 @@ export default function DashboardProfileForm({
       setErrorMessage("Profile images must be 2 MB or smaller.");
       return;
     }
+    if (!supabase) {
+      setErrorMessage("Profile image uploads are unavailable because Supabase is not configured.");
+      return;
+    }
 
     setIsUploading(true);
     const objectPath = `${userId}/${crypto.randomUUID()}.${extension}`;

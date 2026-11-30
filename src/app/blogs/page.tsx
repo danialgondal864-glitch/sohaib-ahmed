@@ -45,6 +45,14 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   const supabase = await createClient();
+  if (!supabase) {
+    return {
+      title: "Research & Blogs | Sohaib Ahmed",
+      description: "Technology research, practical problem solving and publication updates.",
+      alternates: { canonical: "/blogs" },
+      robots: { index: false, follow: true }
+    };
+  }
   const { count } = await supabase
     .from("posts")
     .select("id", { count: "exact", head: true })
@@ -77,8 +85,10 @@ export default async function Blogs({ searchParams }: BlogsProps) {
   let selectedCategory = "all";
   let selectedSubcategoryId: string | null = null;
 
-  if (isConfigured) {
-    const supabase = await createClient();
+  const supabaseClient = isConfigured ? await createClient() : null;
+  const isClientAvailable = supabaseClient !== null;
+  if (supabaseClient) {
+    const supabase = supabaseClient;
     const { data: categoryRows, error: categoriesError } = await supabase
       .from("categories")
       .select("id, name, slug, description, content_type, parent_id, sort_order, is_active, created_at, updated_at")
@@ -214,7 +224,7 @@ export default async function Blogs({ searchParams }: BlogsProps) {
             <h2>From the research desk</h2>
           </div>
         </div>
-        {isConfigured ? (
+        {isClientAvailable ? (
           <ArticleExplorer
             posts={posts}
             categories={categories.map((category) => ({
@@ -230,7 +240,7 @@ export default async function Blogs({ searchParams }: BlogsProps) {
           />
         ) : (
           <div className="empty-research">
-            <h3>{isConfigured ? "No published content yet." : "Research publishing is not configured yet."}</h3>
+            <h3>{isClientAvailable ? "No published content yet." : "Research publishing is not configured yet."}</h3>
             <p>Published articles, videos, and podcasts will appear here with category filters, search, and source references.</p>
           </div>
         )}

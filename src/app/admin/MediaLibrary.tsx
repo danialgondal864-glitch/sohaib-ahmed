@@ -49,6 +49,12 @@ export default function MediaLibrary({ userId }: { userId: string }) {
   const loadFiles = useCallback(async () => {
     setIsLoading(true);
     setErrorMessage("");
+    if (!supabase) {
+      setFiles([]);
+      setErrorMessage("Media management is unavailable because Supabase is not configured.");
+      setIsLoading(false);
+      return;
+    }
     try {
       if (bucket === CONTRIBUTOR_BUCKET) {
         const { data: folderEntries, error: folderError } = await supabase.storage
@@ -122,6 +128,10 @@ export default function MediaLibrary({ userId }: { userId: string }) {
     const form = event.currentTarget;
     setErrorMessage("");
     setStatusMessage("");
+    if (!supabase) {
+      setErrorMessage("Media uploads are unavailable because Supabase is not configured.");
+      return;
+    }
     const file = fileInput.current?.files?.[0];
     if (!file) {
       setErrorMessage("Choose an image to upload.");
@@ -168,6 +178,10 @@ export default function MediaLibrary({ userId }: { userId: string }) {
     if (!window.confirm(`Permanently delete ${file.name}?`)) {
       return;
     }
+    if (!supabase) {
+      setErrorMessage("Media management is unavailable because Supabase is not configured.");
+      return;
+    }
     setBusyFile(file.name);
     setErrorMessage("");
     setStatusMessage("");
@@ -211,6 +225,10 @@ export default function MediaLibrary({ userId }: { userId: string }) {
   }
 
   async function createPrivateLink(file: MediaFile) {
+    if (!supabase) {
+      setErrorMessage("Media links are unavailable because Supabase is not configured.");
+      return;
+    }
     setBusyFile(file.name);
     setErrorMessage("");
     try {
@@ -244,6 +262,10 @@ export default function MediaLibrary({ userId }: { userId: string }) {
     setFiles([]);
     setPrivateLinks({});
     setStatusMessage("");
+  }
+
+  if (!supabase) {
+    return <p className="error" role="alert">Media management is unavailable because Supabase is not configured.</p>;
   }
 
   return (

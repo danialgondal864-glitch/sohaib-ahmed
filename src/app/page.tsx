@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { unstable_rethrow } from "next/navigation";
 import Link from "next/link";
 import { ArrowUpRight, Cloud, Server, ShieldCheck, GitBranch, Terminal, Cpu } from "lucide-react";
 import Image from "next/image";
@@ -26,20 +27,23 @@ export default async function Home() {
 
   try {
     const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("posts")
-      .select("id, title, slug, category, content_type, excerpt, read_time, created_at, cover_image_url, duration_seconds, tags")
-      .eq("published", true)
-      .eq("workflow_status", "published")
-      .order("published_at", { ascending: false })
-      .limit(3);
+    if (supabase) {
+      const { data, error } = await supabase
+        .from("posts")
+        .select("id, title, slug, category, content_type, excerpt, read_time, created_at, cover_image_url, duration_seconds, tags")
+        .eq("published", true)
+        .eq("workflow_status", "published")
+        .order("published_at", { ascending: false })
+        .limit(3);
 
-    if (error) {
-      console.error("Unable to load home page publications.", error.code);
-    } else {
-      posts = data ?? [];
+      if (error) {
+        console.error("Unable to load home page publications.", error.code);
+      } else {
+        posts = data ?? [];
+      }
     }
   } catch (error) {
+    unstable_rethrow(error);
     console.error(
       "Unable to initialize home page publications.",
       error instanceof Error ? error.message : "unknown_error"

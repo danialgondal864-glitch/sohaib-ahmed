@@ -1,8 +1,25 @@
 import { createServerClient, type CookieMethodsServer } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { getSupabasePublishableKey, getSupabaseUrl } from "@/lib/supabase/public-env";
+import {
+  getMissingSupabasePublicEnvironmentVariables,
+  getSupabasePublishableKey,
+  getSupabaseUrl
+} from "@/lib/supabase/public-env";
 
-export async function createClient() {
+export async function createClient(): Promise<SupabaseClient | null> {
+  const missingVariables = getMissingSupabasePublicEnvironmentVariables();
+  if (missingVariables.length > 0) {
+    console.error(`Supabase server client unavailable. Missing environment variable names: ${missingVariables.join(", ")}.`);
+    return null;
+  }
+
+  const supabaseUrl = getSupabaseUrl();
+  const publishableKey = getSupabasePublishableKey();
+  if (!supabaseUrl || !publishableKey) {
+    return null;
+  }
+
   const cookieStore = await cookies();
   const cookieMethods: CookieMethodsServer = {
     getAll() {
@@ -18,8 +35,8 @@ export async function createClient() {
   };
 
   return createServerClient(
-    getSupabaseUrl()!,
-    getSupabasePublishableKey()!,
+    supabaseUrl,
+    publishableKey,
     { cookies: cookieMethods }
   );
 }

@@ -4,10 +4,24 @@ import "./research.css";
 import "./admin.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { getSiteSettings } from "@/lib/settings";
+import { unstable_rethrow } from "next/navigation";
+import { DEFAULT_SITE_SETTINGS, getSiteSettings } from "@/lib/settings";
+
+async function getSafeSiteSettings() {
+  try {
+    return await getSiteSettings();
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(
+      "Falling back to default website settings in the root layout.",
+      error instanceof Error ? error.message : "Unknown settings error."
+    );
+    return DEFAULT_SITE_SETTINGS;
+  }
+}
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSiteSettings();
+  const settings = await getSafeSiteSettings();
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://sohaib-ahmed-five.vercel.app").replace(/\/+$/, "");
   return {
     metadataBase: new URL(siteUrl),
@@ -26,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const settings = await getSiteSettings();
+  const settings = await getSafeSiteSettings();
   return (
     <html lang="en">
       <body>

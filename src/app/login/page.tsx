@@ -28,7 +28,12 @@ export default function Login() {
     setError("");
 
     try {
-      const { error: signInError } = await createClient().auth.signInWithPassword({
+      const supabase = createClient();
+      if (!supabase) {
+        setError("Login is unavailable because Supabase is not configured.");
+        return;
+      }
+      const { error: signInError } = await supabase.auth.signInWithPassword({
         email,
         password
       });

@@ -33,12 +33,17 @@ export default function AuthorMediaUpload({
     if (!initialPath) {
       return;
     }
+    if (!supabase) {
+      setErrorMessage("Cover image preview is unavailable because Supabase is not configured.");
+      return;
+    }
 
+    const client = supabase;
     const pathToPreview = initialPath;
     let active = true;
     async function loadPreview() {
       try {
-        const { data, error } = await supabase.storage
+        const { data, error } = await client.storage
           .from(AUTHOR_MEDIA_BUCKET)
           .createSignedUrl(pathToPreview, 60);
         if (!active) {
@@ -83,6 +88,10 @@ export default function AuthorMediaUpload({
     }
     if (file.size > MAX_FILE_SIZE) {
       setErrorMessage("Cover images must be 5 MB or smaller.");
+      return;
+    }
+    if (!supabase) {
+      setErrorMessage("Cover image uploads are unavailable because Supabase is not configured.");
       return;
     }
 

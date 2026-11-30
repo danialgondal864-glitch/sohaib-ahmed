@@ -22,7 +22,12 @@ export default function BookmarkButton({ postId, userId }: BookmarkButtonProps) 
 
     async function loadBookmark() {
       try {
-        const { data, error: queryError } = await createClient()
+        const supabase = createClient();
+        if (!supabase) {
+          setError("Bookmarks are unavailable because Supabase is not configured.");
+          return;
+        }
+        const { data, error: queryError } = await supabase
           .from("bookmarks")
           .select("post_id")
           .eq("user_id", userId)
@@ -65,6 +70,10 @@ export default function BookmarkButton({ postId, userId }: BookmarkButtonProps) 
 
     try {
       const supabase = createClient();
+      if (!supabase) {
+        setError("Bookmarks are unavailable because Supabase is not configured.");
+        return;
+      }
       const result = saved
         ? await supabase
             .from("bookmarks")

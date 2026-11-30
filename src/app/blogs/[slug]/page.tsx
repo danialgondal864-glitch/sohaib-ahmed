@@ -109,6 +109,9 @@ export async function generateMetadata({
     return {};
   }
   const supabase = await createClient();
+  if (!supabase) {
+    return {};
+  }
   const { data: post, error } = await supabase.from("posts")
     .select("title, excerpt, content_type, seo_title, seo_description")
     .eq("slug", slug)
@@ -148,6 +151,9 @@ export default async function BlogPost({
   }
 
   const supabase = await createClient();
+  if (!supabase) {
+    notFound();
+  }
   const { data: post, error: postError } = await supabase
     .from("posts")
     .select("*")

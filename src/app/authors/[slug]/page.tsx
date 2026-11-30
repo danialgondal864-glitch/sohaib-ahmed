@@ -23,6 +23,9 @@ async function getAuthor(slug: string) {
     return null;
   }
   const supabase = await createClient();
+  if (!supabase) {
+    return null;
+  }
   const { data, error } = await supabase.from("author_profiles")
     .select("id, display_name, bio, avatar_url, author_slug, website_url")
     .eq("author_slug", slug)
@@ -59,7 +62,7 @@ export default async function PublicAuthorPage({ params, searchParams }: AuthorP
     notFound();
   }
 
-  const supabase = await createClient();
+  const supabase = (await createClient()) ?? notFound();
   const authorId = author.id;
   const requestedPage = parsePage(queryParams.page);
   function buildPublicationsQuery() {

@@ -25,6 +25,9 @@ export default async function Dashboard({
   }
 
   const supabase = await createClient();
+  if (!supabase) {
+    redirect("/login");
+  }
   const { data: { user }, error } = await supabase.auth.getUser();
 
   if (error?.message === "Auth session missing!") {

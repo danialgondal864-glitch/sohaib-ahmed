@@ -1,5 +1,6 @@
 import "./projects.css";
 import type { Metadata } from "next";
+import { unstable_rethrow } from "next/navigation";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { freelanceProjects } from "@/lib/data";
@@ -19,37 +20,49 @@ export const metadata: Metadata = {
 };
 
 async function getProjects(): Promise<ProjectContent[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("projects")
-    .select("title, slug, project_url, summary, description, stack, featured, published, sort_order")
-    .eq("published", true)
-    .order("featured", { ascending: false })
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: false });
+  const fallbackProjects = () => freelanceProjects.map((project) => ({
+    title: project.title,
+    slug: project.slug,
+    project_url: project.projectUrl,
+    summary: project.description,
+    description: project.description,
+    stack: project.stack,
+    featured: false,
+    published: true,
+    sort_order: 0
+  }));
 
-  if (error && error.code !== "PGRST205" && error.code !== "42P01") {
-    throw new Error(`Unable to load portfolio projects: ${error.message}`);
+  try {
+    const supabase = await createClient();
+    if (!supabase) {
+      return fallbackProjects();
+    }
+    const { data, error } = await supabase
+      .from("projects")
+      .select("title, slug, project_url, summary, description, stack, featured, published, sort_order")
+      .eq("published", true)
+      .order("featured", { ascending: false })
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
+
+    if (error && error.code !== "PGRST205" && error.code !== "42P01") {
+      throw new Error(`Unable to load portfolio projects: ${error.message}`);
+    }
+
+    const projectRows: unknown = data ?? [];
+    if (!Array.isArray(projectRows) || !projectRows.every(isProjectContent)) {
+      throw new Error("The portfolio projects table returned invalid data.");
+    }
+
+    return projectRows.length > 0 ? projectRows : fallbackProjects();
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(
+      "Falling back to static portfolio projects.",
+      error instanceof Error ? error.message : "Unknown projects error."
+    );
+    return fallbackProjects();
   }
-
-  const projectRows: unknown = data ?? [];
-  if (!Array.isArray(projectRows) || !projectRows.every(isProjectContent)) {
-    throw new Error("The portfolio projects table returned invalid data.");
-  }
-
-  return projectRows.length > 0
-    ? projectRows
-    : freelanceProjects.map((project) => ({
-        title: project.title,
-        slug: project.slug,
-        project_url: project.projectUrl,
-        summary: project.description,
-        description: project.description,
-        stack: project.stack,
-        featured: false,
-        published: true,
-        sort_order: 0
-      }));
 }
 
 export default async function Projects() {

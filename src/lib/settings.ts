@@ -1,5 +1,7 @@
 import { cache } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { profile } from "@/lib/data";
 
 export type SocialLink = {
   label: string;
@@ -14,6 +16,19 @@ export type SiteSettings = {
   contactLocation: string | null;
   socialLinks: SocialLink[];
   announcement: string | null;
+};
+
+export const DEFAULT_SITE_SETTINGS: SiteSettings = {
+  siteTitle: "Sohaib Ahmed",
+  seoDescription: "Cloud and DevOps engineer providing cloud deployment, CI/CD, hosting, DNS and HTTPS services.",
+  contactEmail: profile.email,
+  contactPhones: profile.phones,
+  contactLocation: "Sargodha, Pakistan",
+  socialLinks: [
+    { label: "LinkedIn", url: "https://linkedin.com/in/sohaib-ahmed-gondal-517a98225" },
+    { label: "GitHub", url: "https://github.com/asifgondal786" }
+  ],
+  announcement: null
 };
 
 type SiteSettingsRow = {
@@ -82,28 +97,41 @@ function isSettingsRecord(value: unknown): value is SiteSettingsRow {
 }
 
 export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("site_settings")
-    .select("id, site_title, seo_description, contact_email, contact_phones, contact_location, social_links, announcement")
-    .eq("id", 1)
-    .maybeSingle();
+  try {
+    const supabase = await createClient();
+    if (!supabase) {
+      throw new Error("Supabase server client is unavailable.");
+    }
 
-  if (error) {
-    throw new Error(`Unable to load website settings: ${error.message}`);
-  }
-  const row: unknown = data;
-  if (!isSettingsRecord(row)) {
-    throw new Error("Website settings are missing or contain invalid data.");
-  }
+    const { data, error } = await supabase
+      .from("site_settings")
+      .select("id, site_title, seo_description, contact_email, contact_phones, contact_location, social_links, announcement")
+      .eq("id", 1)
+      .maybeSingle();
 
-  return {
-    siteTitle: row.site_title,
-    seoDescription: row.seo_description,
-    contactEmail: row.contact_email,
-    contactPhones: row.contact_phones,
-    contactLocation: row.contact_location,
-    socialLinks: row.social_links,
-    announcement: row.announcement
-  };
+    if (error) {
+      throw new Error(`Unable to load website settings: ${error.message}`);
+    }
+    const row: unknown = data;
+    if (!isSettingsRecord(row)) {
+      throw new Error("Website settings are missing or contain invalid data.");
+    }
+
+    return {
+      siteTitle: row.site_title,
+      seoDescription: row.seo_description,
+      contactEmail: row.contact_email,
+      contactPhones: row.contact_phones,
+      contactLocation: row.contact_location,
+      socialLinks: row.social_links,
+      announcement: row.announcement
+    };
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(
+      "Falling back to default website settings.",
+      error instanceof Error ? error.message : "Unknown settings error."
+    );
+    return DEFAULT_SITE_SETTINGS;
+  }
 });

@@ -17,7 +17,12 @@ export default function ForgotPassword() {
     setMessage("");
 
     try {
-      const { error: resetError } = await createClient().auth.resetPasswordForEmail(email, {
+      const supabase = createClient();
+      if (!supabase) {
+        setError("Password recovery is unavailable because Supabase is not configured.");
+        return;
+      }
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: new URL(
           "/auth/callback?next=%2Fupdate-password",
           window.location.origin

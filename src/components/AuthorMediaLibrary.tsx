@@ -19,6 +19,12 @@ export default function AuthorMediaLibrary({ userId }: { userId: string }) {
   const loadFiles = useCallback(async () => {
     setIsLoading(true);
     setErrorMessage("");
+    if (!supabase) {
+      setFiles([]);
+      setErrorMessage("Uploaded media is unavailable because Supabase is not configured.");
+      setIsLoading(false);
+      return;
+    }
     try {
       const { data, error } = await supabase.storage
         .from(AUTHOR_MEDIA_BUCKET)

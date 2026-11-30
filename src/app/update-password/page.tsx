@@ -26,7 +26,12 @@ export default function UpdatePassword() {
     setBusy(true);
 
     try {
-      const { error: updateError } = await createClient().auth.updateUser({ password });
+      const supabase = createClient();
+      if (!supabase) {
+        setError("Password updates are unavailable because Supabase is not configured.");
+        return;
+      }
+      const { error: updateError } = await supabase.auth.updateUser({ password });
 
       if (updateError) {
         setError(updateError.message);

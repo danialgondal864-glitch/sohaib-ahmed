@@ -21,6 +21,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const supabase = await createClient();
+  if (!supabase) {
+    return routes;
+  }
   const [{ data: posts, error: postsError }, { data: authors, error: authorsError }, { count: postCount }] = await Promise.all([
     supabase.from("posts")
       .select("slug, updated_at")

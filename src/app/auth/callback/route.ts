@@ -13,6 +13,9 @@ export async function GET(request: NextRequest) {
     }
 
     const supabase = await createClient();
+    if (!supabase) {
+      return NextResponse.redirect(new URL("/login?error=auth-callback", request.url));
+    }
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {

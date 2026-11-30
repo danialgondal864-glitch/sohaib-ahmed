@@ -32,7 +32,12 @@ export default function Signup() {
     callbackUrl.searchParams.set("next", nextPath);
 
     try {
-      const { data, error: signUpError } = await createClient().auth.signUp({
+      const supabase = createClient();
+      if (!supabase) {
+        setError("Sign up is unavailable because Supabase is not configured.");
+        return;
+      }
+      const { data, error: signUpError } = await supabase.auth.signUp({
         email: signupEmail,
         password,
         options: {
@@ -74,7 +79,12 @@ export default function Signup() {
     callbackUrl.searchParams.set("next", nextPath);
 
     try {
-      const { error: resendError } = await createClient().auth.resend({
+      const supabase = createClient();
+      if (!supabase) {
+        setError("Confirmation emails are unavailable because Supabase is not configured.");
+        return;
+      }
+      const { error: resendError } = await supabase.auth.resend({
         type: "signup",
         email: resendEmail,
         options: {

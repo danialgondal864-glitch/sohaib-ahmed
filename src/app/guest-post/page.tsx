@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { unstable_rethrow } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, BookOpenText, CheckCircle2, FileText, Image, Mic2, Video } from "lucide-react";
 import GuestPostFaqList from "@/components/GuestPostFaqList";
@@ -48,18 +49,30 @@ const formats = [
 
 export default async function GuestPostPage() {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("guest_post_faqs")
-    .select("id, question, answer, status, sort_order, created_at")
-    .eq("status", "published")
-    .order("sort_order")
-    .order("created_at");
+  let faqs: GuestPostFaq[] = [];
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("guest_post_faqs")
+        .select("id, question, answer, status, sort_order, created_at")
+        .eq("status", "published")
+        .order("sort_order")
+        .order("created_at");
 
-  if (error) {
-    throw new Error(`Unable to load guest post FAQs: ${error.message}`);
+      if (error) {
+        throw new Error(`Unable to load guest post FAQs: ${error.message}`);
+      }
+
+      faqs = (data ?? []) as GuestPostFaq[];
+    } catch (error) {
+      unstable_rethrow(error);
+      console.error(
+        "Unable to load guest post FAQs.",
+        error instanceof Error ? error.message : "Unknown FAQ lookup error."
+      );
+    }
   }
 
-  const faqs = (data ?? []) as GuestPostFaq[];
   const structuredData = serializeFaqStructuredData(faqs);
 
   return (
