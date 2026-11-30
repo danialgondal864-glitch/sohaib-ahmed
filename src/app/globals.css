@@ -884,3 +884,27 @@
   background: rgba(255, 154, 154, .1);
   color: #ff9a9a;
 }
+
+.project-screenshot {
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  display: block;
+  object-fit: cover;
+  border-right: 1px solid var(--line);
+  background: var(--panel2);
+}
+
+.project-feature .project-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 620px) {
+  .project-screenshot {
+    min-height: 180px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}

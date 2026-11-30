@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Cloud, Server, ShieldCheck, GitBranch, Terminal, Cpu } from "lucide-react";
-import { profile } from "@/lib/data";
+import Image from "next/image";
+import { freelanceProjects, profile } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { getSiteSettings } from "@/lib/settings";
 import ArticleCard from "@/components/ArticleCard";
@@ -173,19 +174,21 @@ export default async function Home() {
           </div>
           <Link className="project-feature" href="/projects">
             <div className="project-visual">
-              <div className="orbit orbit-one" />
-              <div className="orbit orbit-two" />
-              <div className="server-stack">
-                <Server size={58} />
-                <span>OCI · LINUX VM</span>
-              </div>
+              <Image
+                src="/images/bus-tracking.png"
+                alt="Screenshot of Bus Tracking System"
+                width={1280}
+                height={720}
+                sizes="(max-width: 850px) 100vw, 50vw"
+                loading="lazy"
+              />
             </div>
             <div className="project-info">
               <span className="eyebrow">CLOUD DEPLOYMENT · INFRASTRUCTURE</span>
-              <h3>{profile.project.title}</h3>
-              <p>{profile.project.description}</p>
+              <h3>{freelanceProjects[1].title}</h3>
+              <p>{freelanceProjects[1].description}</p>
               <div className="tag-row">
-                {profile.project.stack.map((item) => <span key={item}>{item}</span>)}
+                {freelanceProjects[1].stack.map((item) => <span key={item}>{item}</span>)}
               </div>
               <span className="text-link">View project details ↗</span>
             </div>

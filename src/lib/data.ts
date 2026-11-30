@@ -45,3 +45,41 @@ export const profile = {
     description: "Deployed and administered a full-stack application on an Oracle Cloud Linux VM using SSH for remote server configuration, service management, API/database connectivity, firewall setup, and troubleshooting."
   }
 };
+
+export const freelanceProjects = [
+  {
+    title: "ForexCompanion",
+    slug: "forexcompanion",
+    description: "An AI-assisted forex co-pilot that combines a 7-indicator consensus engine with an LLM explanation layer. I built it and ran the live deployment, custom DNS and HTTPS routing.",
+    stack: ["AI", "DNS", "HTTPS"],
+    projectUrl: "https://forexcompanion.trade"
+  },
+  {
+    title: "Bus Tracking System",
+    slug: "bus-tracking",
+    description: "Deployed and administered a full-stack app on an Oracle Cloud Linux VM: SSH configuration, service management, API and database connectivity, firewall setup and troubleshooting.",
+    stack: ["Oracle Cloud", "Linux", "Full-stack"],
+    projectUrl: null
+  },
+  {
+    title: "Lead Craft AI",
+    slug: "lead-craft-ai",
+    description: "AI web application deployed on Vercel with GitHub CI/CD for automated builds and zero-downtime releases.",
+    stack: ["Vercel", "GitHub CI/CD"],
+    projectUrl: null
+  },
+  {
+    title: "CareerBridge",
+    slug: "careerbridge",
+    description: "Live web platform with custom-domain routing, DNS management, SSL/HTTPS certificates and cloud hosting.",
+    stack: ["DNS", "SSL/HTTPS", "Cloud hosting"],
+    projectUrl: null
+  },
+  {
+    title: "Paw Favortees",
+    slug: "paw-favortees",
+    description: "Responsive web application developed and deployed with Git/GitHub version control and automated cloud deployment.",
+    stack: ["Git", "GitHub", "Cloud deployment"],
+    projectUrl: null
+  }
+];
