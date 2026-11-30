@@ -1,3 +1,4 @@
+import Link from "next/link";
 import ArticleExplorer from "@/components/ArticleExplorer";
 import { createClient } from "@/lib/supabase/server";
 import { parseResearchCategories } from "@/lib/categories";
@@ -164,6 +165,11 @@ export default async function Blogs({ searchParams }: BlogsProps) {
         <p className="eyebrow">THE KNOWLEDGE HUB</p>
         <h1>Research. Discover.<br /><span className="gradient-text">Find better solutions.</span></h1>
         <p>A research-driven space for technology exploration, practical problem solving, innovative ideas and useful AI tools.</p>
+      </div>
+      <div className="panel">
+        <h2>Have a useful story to share?</h2>
+        <p>Guest posts are reviewed before publication.</p>
+        <Link className="button button-ghost" href="/guest-post">Share Your Story</Link>
       </div>
       <div className="topic-grid">
         {categories.map((category, index) => (

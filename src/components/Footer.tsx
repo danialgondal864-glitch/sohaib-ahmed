@@ -15,6 +15,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
         <div className="footer-links">
           <Link href="/about">About</Link>
           <Link href="/blogs">Research</Link>
+          <Link href="/guest-post">Share Your Story</Link>
           <Link href="/contact">Contact</Link>
           <a href={`mailto:${settings.contactEmail}`}>Email</a>
           {settings.socialLinks.map((link) => (

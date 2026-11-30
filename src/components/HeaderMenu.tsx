@@ -45,7 +45,6 @@ export default function HeaderMenu({ isAuthenticated, displayName, avatarUrl }: 
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const accountTriggerRef = useRef<HTMLButtonElement>(null);
-  const guestPostHref = isAuthenticated ? "/guest-post" : "/login?next=%2Fguest-post";
 
   function closeMenu() {
     setOpen(false);
@@ -96,11 +95,8 @@ export default function HeaderMenu({ isAuthenticated, displayName, avatarUrl }: 
           <Link key={href} href={href} onClick={closeMenu}>{name}</Link>
         ))}
         <div className="nav-cta-group">
-          <Link className="guest-post-link" href={guestPostHref} onClick={closeMenu}>
-            Share Your Story
-          </Link>
           <Link className="hire-me-link" href={HIRE_ME_HREF} onClick={closeMenu}>
-            Hire Me
+            Hire me
           </Link>
         </div>
         <div className="mobile-auth-links">
@@ -115,9 +111,6 @@ export default function HeaderMenu({ isAuthenticated, displayName, avatarUrl }: 
           ) : (
             <>
               <Link href="/login" onClick={closeMenu}>Log in</Link>
-              <Link className="button button-small" href="/signup" onClick={closeMenu}>
-                Get started <span>↗</span>
-              </Link>
             </>
           )}
         </div>
@@ -148,7 +141,6 @@ export default function HeaderMenu({ isAuthenticated, displayName, avatarUrl }: 
         ) : (
           <>
             <Link className="login-link" href="/login">Log in</Link>
-            <Link className="button button-small" href="/signup">Get started <span>↗</span></Link>
           </>
         )}
       </div>
