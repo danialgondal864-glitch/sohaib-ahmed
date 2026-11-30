@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { freelanceProjects } from "@/lib/data";
+import { isProjectContent, type ProjectContent } from "@/lib/projects";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Cloud and DevOps Projects",
@@ -16,7 +18,43 @@ export const metadata: Metadata = {
   }
 };
 
-export default function Projects() {
+async function getProjects(): Promise<ProjectContent[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("projects")
+    .select("title, slug, project_url, summary, description, stack, featured, published, sort_order")
+    .eq("published", true)
+    .order("featured", { ascending: false })
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (error && error.code !== "PGRST205" && error.code !== "42P01") {
+    throw new Error(`Unable to load portfolio projects: ${error.message}`);
+  }
+
+  const projectRows: unknown = data ?? [];
+  if (!Array.isArray(projectRows) || !projectRows.every(isProjectContent)) {
+    throw new Error("The portfolio projects table returned invalid data.");
+  }
+
+  return projectRows.length > 0
+    ? projectRows
+    : freelanceProjects.map((project) => ({
+        title: project.title,
+        slug: project.slug,
+        project_url: project.projectUrl,
+        summary: project.description,
+        description: project.description,
+        stack: project.stack,
+        featured: false,
+        published: true,
+        sort_order: 0
+      }));
+}
+
+export default async function Projects() {
+  const projects = await getProjects();
+
   return (
     <div className="page-shell container">
       <div className="page-intro">
@@ -26,7 +64,7 @@ export default function Projects() {
       </div>
 
       <div className="project-list">
-        {freelanceProjects.map((project) => (
+        {projects.map((project) => (
           <article className="project-detail panel" key={project.slug}>
             <Image
               className="project-screenshot"
@@ -38,16 +76,18 @@ export default function Projects() {
               loading="lazy"
             />
             <div>
-              <p className="eyebrow">PROJECT</p>
+              <p className="eyebrow">
+                {project.featured ? "FEATURED PROJECT" : "PROJECT"}
+              </p>
               <h2>{project.title}</h2>
               <p>{project.description}</p>
               <div className="tag-row">
                 {project.stack.map((technology) => <span key={technology}>{technology}</span>)}
               </div>
-              {project.projectUrl ? (
+              {project.project_url ? (
                 <a
                   className="button button-ghost"
-                  href={project.projectUrl}
+                  href={project.project_url}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
