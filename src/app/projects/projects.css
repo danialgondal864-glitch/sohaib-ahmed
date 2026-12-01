@@ -6,3 +6,9 @@
 .project-list .project-detail {
   margin: 0;
 }
+
+@media (max-width: 620px) {
+  .project-list .project-visual-large {
+    min-height: 180px;
+  }
+}

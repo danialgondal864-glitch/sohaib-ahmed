@@ -5,9 +5,13 @@ import { ArrowUpRight, Cloud, Server, ShieldCheck, GitBranch, Terminal, Cpu } fr
 import Image from "next/image";
 import { freelanceProjects, profile } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
+import { isProjectContent, type ProjectContent } from "@/lib/projects";
+import { getProjectImage, matchesProjectKeyword } from "@/lib/project-images";
 import { getSiteSettings } from "@/lib/settings";
 import ArticleCard from "@/components/ArticleCard";
 import type { PostCardData } from "@/lib/posts";
+
+const HOME_PROJECT_ORDER = ["forex", "bus", "lead craft"];
 
 export const metadata: Metadata = {
   title: "Sohaib Ahmed | Cloud and DevOps Engineer",
@@ -24,6 +28,7 @@ export const metadata: Metadata = {
 export default async function Home() {
   const settings = await getSiteSettings();
   let posts: PostCardData[] = [];
+  let projects: ProjectContent[] = [];
 
   try {
     const supabase = await createClient();
@@ -41,6 +46,24 @@ export default async function Home() {
       } else {
         posts = data ?? [];
       }
+
+      const { data: projectRows, error: projectsError } = await supabase
+        .from("projects")
+        .select("title, slug, project_url, summary, description, stack, featured, published, sort_order")
+        .eq("published", true)
+        .order("featured", { ascending: false })
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false });
+
+      if (projectsError && projectsError.code !== "PGRST205" && projectsError.code !== "42P01") {
+        throw new Error(`Unable to load home page projects: ${projectsError.message}`);
+      }
+
+      const rows: unknown = projectRows ?? [];
+      if (!Array.isArray(rows) || !rows.every(isProjectContent)) {
+        throw new Error("The home page projects table returned invalid data.");
+      }
+      projects = rows.length > 0 ? rows : getFreelanceProjects();
     }
   } catch (error) {
     unstable_rethrow(error);
@@ -49,6 +72,25 @@ export default async function Home() {
       error instanceof Error ? error.message : "unknown_error"
     );
   }
+  if (projects.length === 0) {
+    projects = getFreelanceProjects();
+  }
+
+  const preferredProjects: ProjectContent[] = [];
+  for (const keyword of HOME_PROJECT_ORDER) {
+    const project = projects.find((candidate) =>
+      !preferredProjects.some((selected) => selected.slug === candidate.slug) &&
+      matchesProjectKeyword(candidate, keyword)
+    );
+    if (project) {
+      preferredProjects.push(project);
+    }
+  }
+  const selectedProjectSlugs = new Set(preferredProjects.map((project) => project.slug));
+  const homeProjects = [
+    ...preferredProjects,
+    ...projects.filter((project) => !selectedProjectSlugs.has(project.slug))
+  ].slice(0, 3);
 
   const icons = [Cloud, Server, ShieldCheck, GitBranch, Terminal, Cpu];
 
@@ -189,44 +231,73 @@ export default async function Home() {
             </div>
             <Link className="text-link" href="/projects">All projects ↗</Link>
           </div>
-          <Link className="project-feature" href="/projects">
-            <div className="project-visual">
-              <Image
-                src="/images/bus-tracking.png"
-                alt="Screenshot of Bus Tracking System"
-                width={1280}
-                height={720}
-                sizes="(max-width: 850px) 100vw, 50vw"
-                loading="lazy"
-              />
-            </div>
-            <div className="project-info">
-              <span className="eyebrow">CLOUD DEPLOYMENT · INFRASTRUCTURE</span>
-              <h3>{freelanceProjects[1].title}</h3>
-              <p>{freelanceProjects[1].description}</p>
-              <div className="tag-row">
-                {freelanceProjects[1].stack.map((item) => <span key={item}>{item}</span>)}
-              </div>
-              <span className="text-link">View project details ↗</span>
-            </div>
-          </Link>
+          <div className="home-project-grid">
+            {homeProjects.map((project) => {
+              const projectImage = getProjectImage(project);
+              return (
+                <article className="home-project-card panel" key={project.slug}>
+                  <div className="home-project-media">
+                    {projectImage ? (
+                      <Image
+                        className="home-project-image"
+                        src={projectImage}
+                        alt={`Screenshot of ${project.title}`}
+                        width={1280}
+                        height={720}
+                        sizes="(max-width: 620px) 100vw, (max-width: 850px) 50vw, 33vw"
+                        loading="lazy"
+                        unoptimized
+                      />
+                    ) : (
+                      <div className="project-visual home-project-fallback" aria-hidden="true">
+                        <div className="orbit" />
+                        <div className="orbit orbit-two" />
+                        <div className="server-stack">
+                          <Server size={46} />
+                          <span>SERVER INFRASTRUCTURE</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <div className="home-project-content">
+                    <span className="eyebrow">{project.featured ? "FEATURED PROJECT" : "PROJECT"}</span>
+                    <h3>{project.title}</h3>
+                    <p>{project.description}</p>
+                    <div className="tag-row">
+                      {project.stack.map((item) => <span key={item}>{item}</span>)}
+                    </div>
+                    {project.project_url ? (
+                      <a
+                        className="button button-ghost"
+                        href={project.project_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Visit project <ArrowUpRight size={16} />
+                      </a>
+                    ) : null}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      <section className="section container">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">IDEAS, RESEARCH & DISCOVERY</p>
-            <h2>Stay curious. <span className="gradient-text">Keep exploring.</span></h2>
+      {posts.length > 0 && (
+        <section className="section container">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">IDEAS, RESEARCH & DISCOVERY</p>
+              <h2>Stay curious. <span className="gradient-text">Keep exploring.</span></h2>
+            </div>
+            <Link className="text-link" href="/blogs">Visit the knowledge hub ↗</Link>
           </div>
-          <Link className="text-link" href="/blogs">Visit the knowledge hub ↗</Link>
-        </div>
-        {posts.length > 0 ? (
           <div className="article-grid">
             {posts.map((post) => <ArticleCard key={post.id} post={post} />)}
           </div>
-        ) : null}
-      </section>
+        </section>
+      )}
 
       <section className="cta-section container">
         <div>
@@ -237,4 +308,18 @@ export default async function Home() {
       </section>
     </>
   );
+}
+
+function getFreelanceProjects(): ProjectContent[] {
+  return freelanceProjects.map((project) => ({
+    title: project.title,
+    slug: project.slug,
+    project_url: project.projectUrl,
+    summary: project.description,
+    description: project.description,
+    stack: project.stack,
+    featured: false,
+    published: true,
+    sort_order: 0
+  }));
 }

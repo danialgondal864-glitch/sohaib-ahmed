@@ -2,9 +2,10 @@ import "./projects.css";
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Server } from "lucide-react";
 import { freelanceProjects } from "@/lib/data";
 import { isProjectContent, type ProjectContent } from "@/lib/projects";
+import { getProjectImage } from "@/lib/project-images";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -77,40 +78,55 @@ export default async function Projects() {
       </div>
 
       <div className="project-list">
-        {projects.map((project) => (
-          <article className="project-detail panel" key={project.slug}>
-            <Image
-              className="project-screenshot"
-              src={`/images/${project.slug}.png`}
-              alt={`Screenshot of ${project.title}`}
-              width={1280}
-              height={720}
-              sizes="(max-width: 620px) 100vw, 50vw"
-              loading="lazy"
-            />
-            <div>
-              <p className="eyebrow">
-                {project.featured ? "FEATURED PROJECT" : "PROJECT"}
-              </p>
-              <h2>{project.title}</h2>
-              <p>{project.description}</p>
-              <div className="tag-row">
-                {project.stack.map((technology) => <span key={technology}>{technology}</span>)}
+        {projects.map((project) => {
+          const projectImage = getProjectImage(project);
+          return (
+            <article className="project-detail panel" key={project.slug}>
+              {projectImage ? (
+                <Image
+                  className="project-screenshot"
+                  src={projectImage}
+                  alt={`Screenshot of ${project.title}`}
+                  width={1280}
+                  height={720}
+                  sizes="(max-width: 620px) 100vw, 50vw"
+                  loading="lazy"
+                  unoptimized
+                />
+              ) : (
+                <div className="project-visual project-visual-large" aria-hidden="true">
+                  <div className="orbit" />
+                  <div className="orbit orbit-two" />
+                  <div className="server-stack">
+                    <Server size={64} />
+                    <span>SERVER INFRASTRUCTURE</span>
+                  </div>
+                </div>
+              )}
+              <div>
+                <p className="eyebrow">
+                  {project.featured ? "FEATURED PROJECT" : "PROJECT"}
+                </p>
+                <h2>{project.title}</h2>
+                <p>{project.description}</p>
+                <div className="tag-row">
+                  {project.stack.map((technology) => <span key={technology}>{technology}</span>)}
+                </div>
+                {project.project_url ? (
+                  <a
+                    className="button button-ghost"
+                    href={project.project_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Visit project <ArrowUpRight size={16} />
+                  </a>
+                ) : null}
+                {/* TODO: missing live project URL for {project.title} */}
               </div>
-              {project.project_url ? (
-                <a
-                  className="button button-ghost"
-                  href={project.project_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Visit project <ArrowUpRight size={16} />
-                </a>
-              ) : null}
-              {/* TODO: missing live project URL for {project.title} */}
-            </div>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
 
       {/* TODO: missing live URLs: Bus Tracking System, Lead Craft AI, CareerBridge, Paw Favortees */}
