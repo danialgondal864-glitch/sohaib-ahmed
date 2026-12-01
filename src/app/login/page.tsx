@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { resolvePostLoginPath } from "@/lib/auth/redirect";
+import { getAuthenticatedLanding } from "@/app/auth/actions";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -39,8 +39,8 @@ export default function Login() {
       }
 
       const requestedPath = new URLSearchParams(window.location.search).get("next");
-      const nextPath = resolvePostLoginPath(requestedPath);
-      window.location.assign(`/welcome?next=${encodeURIComponent(nextPath)}`);
+      const destination = await getAuthenticatedLanding(requestedPath);
+      window.location.assign(destination);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to log in. Please try again.");
     } finally {

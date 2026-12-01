@@ -1,66 +1,72 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getContactService } from "@/lib/contact-services";
+import { getPreferredLandingDestination, isPreferredLanding, type PreferredLanding } from "@/lib/auth/redirect";
 import { requireUser } from "@/lib/auth/user";
-import { resolvePostLoginPath } from "@/lib/auth/redirect";
+import type { createClient } from "@/lib/supabase/server";
 
-export async function markOnboardingViewed() {
-  const { supabase, user } = await requireUser();
+type ServerSupabaseClient = Awaited<ReturnType<typeof createClient>>;
+
+async function saveOnboarding(
+  supabase: ServerSupabaseClient,
+  userId: string,
+  preferredLanding?: PreferredLanding
+): Promise<void> {
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("onboarding_completed_at")
-    .eq("id", user.id)
+    .eq("id", userId)
     .maybeSingle();
 
   if (profileError) {
-    throw new Error(`Unable to verify onboarding status: ${profileError.message}`);
+    throw new Error(`Unable to load onboarding status: ${profileError.message}`);
   }
   if (!profile) {
-    throw new Error("Your account profile is missing; the welcome visit could not be recorded.");
-  }
-  if (profile.onboarding_completed_at) {
-    return;
+    throw new Error("Your account profile is missing; onboarding could not be saved.");
   }
 
-  const { error } = await supabase
+  const update = {
+    onboarding_completed_at: profile.onboarding_completed_at ?? new Date().toISOString(),
+    ...(preferredLanding ? { preferred_landing: preferredLanding } : {})
+  };
+  const { data: updatedProfile, error: updateError } = await supabase
     .from("profiles")
-    .update({ onboarding_completed_at: new Date().toISOString() })
-    .eq("id", user.id)
-    .is("onboarding_completed_at", null);
+    .update(update)
+    .eq("id", userId)
+    .select("id")
+    .maybeSingle();
 
-  if (error) {
-    throw new Error(`Unable to record the welcome page visit: ${error.message}`);
+  if (updateError) {
+    throw new Error(`Unable to save onboarding: ${updateError.message}`);
+  }
+  if (!updatedProfile) {
+    throw new Error("Onboarding was not saved; no profile row was updated.");
   }
 }
 
-export async function completeOnboarding(formData: FormData) {
-  const { supabase, user } = await requireUser();
-  const nextValue = formData.get("next");
-  const nextPath = resolvePostLoginPath(typeof nextValue === "string" ? nextValue : null);
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("onboarding_completed_at")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (profileError) {
-    throw new Error(`Unable to verify onboarding status: ${profileError.message}`);
-  }
-  if (!profile) {
-    throw new Error("Your account profile is missing; onboarding could not be completed.");
+export async function chooseWelcomeIntent(formData: FormData): Promise<never> {
+  const landingValue = formData.get("preferred_landing");
+  if (!isPreferredLanding(landingValue)) {
+    throw new Error("Choose a valid welcome option.");
   }
 
-  if (!profile.onboarding_completed_at) {
-    const { error } = await supabase
-      .from("profiles")
-      .update({ onboarding_completed_at: new Date().toISOString() })
-      .eq("id", user.id)
-      .is("onboarding_completed_at", null);
-
-    if (error) {
-      throw new Error(`Unable to save onboarding completion: ${error.message}`);
+  let destination = getPreferredLandingDestination(landingValue);
+  if (landingValue === "hire") {
+    const service = getContactService(formData.get("service"));
+    if (!service) {
+      throw new Error("Choose a valid service inquiry.");
     }
+    destination = `/contact?service=${service.slug}`;
   }
 
-  redirect(nextPath);
+  const { supabase, user } = await requireUser();
+  await saveOnboarding(supabase, user.id, landingValue);
+  redirect(destination);
+}
+
+export async function skipWelcome(): Promise<never> {
+  const { supabase, user } = await requireUser();
+  await saveOnboarding(supabase, user.id);
+  redirect("/dashboard");
 }

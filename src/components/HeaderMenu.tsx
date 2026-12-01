@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { HIRE_ME_HREF } from "@/lib/site-links";
-import { logout } from "@/app/auth/actions";
+import { logout, switchPreferredLanding } from "@/app/auth/actions";
 
 const links = [
   ["Home", "/"],
@@ -82,6 +82,19 @@ export default function HeaderMenu({ isAuthenticated, displayName, avatarUrl }: 
     return (
       <>
         <Link href="/dashboard" onClick={closeMenu}>Dashboard</Link>
+        <div className="account-mode-switch">
+          <span>Switch mode</span>
+          {([
+            ["author", "Author"],
+            ["hire", "Hire Me"],
+            ["explore", "Explore"]
+          ] as const).map(([preferredLanding, label]) => (
+            <form action={switchPreferredLanding} key={preferredLanding}>
+              <input type="hidden" name="preferred_landing" value={preferredLanding} />
+              <button type="submit">{label}</button>
+            </form>
+          ))}
+        </div>
         <form action={logout}>
           <button type="submit">Log out</button>
         </form>

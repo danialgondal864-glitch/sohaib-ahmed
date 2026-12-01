@@ -1,7 +1,16 @@
 import { getSiteSettings } from "@/lib/settings";
+import { getContactService } from "@/lib/contact-services";
 import ContactForm from "./ContactForm";
 
-export default async function Contact() {
+type ContactPageProps = {
+  searchParams: Promise<{ service?: string | string[] }>;
+};
+
+export default async function Contact({ searchParams }: ContactPageProps) {
+  const { service: requestedService } = await searchParams;
+  const service = typeof requestedService === "string"
+    ? getContactService(requestedService)
+    : null;
   const settings = await getSiteSettings();
   return (
     <div className="page-shell container">
@@ -23,7 +32,11 @@ export default async function Contact() {
           )}
           <p className="fine-print">Public contact details can be updated in the administrator settings.</p>
         </div>
-        <ContactForm contactEmail={settings.contactEmail} />
+        <ContactForm
+          key={service?.slug ?? "default"}
+          contactEmail={settings.contactEmail}
+          initialSubject={service?.subject ?? null}
+        />
       </div>
     </div>
   );

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { resolvePostLoginPath } from "@/lib/auth/redirect";
+import { getAuthenticatedLanding } from "@/app/auth/actions";
+import { getSafePostLoginPath } from "@/lib/auth/redirect";
 
 export default function Signup() {
   const [name, setName] = useState("");
@@ -27,9 +28,12 @@ export default function Signup() {
     setError("");
     setMessage("");
     const signupEmail = email.trim();
-    const nextPath = resolvePostLoginPath(new URLSearchParams(window.location.search).get("next"));
+    const requestedPath = new URLSearchParams(window.location.search).get("next");
+    const safeNextPath = getSafePostLoginPath(requestedPath);
     const callbackUrl = new URL("/auth/callback", window.location.origin);
-    callbackUrl.searchParams.set("next", nextPath);
+    if (safeNextPath) {
+      callbackUrl.searchParams.set("next", safeNextPath);
+    }
 
     try {
       const { data, error: signUpError } = await createClient().auth.signUp({
@@ -47,7 +51,8 @@ export default function Signup() {
       }
 
       if (data.session) {
-        window.location.assign(`/welcome?next=${encodeURIComponent(nextPath)}`);
+        const destination = await getAuthenticatedLanding(requestedPath);
+        window.location.assign(destination);
         return;
       }
 
@@ -69,9 +74,12 @@ export default function Signup() {
     setResending(true);
     setError("");
     setMessage("");
-    const nextPath = resolvePostLoginPath(new URLSearchParams(window.location.search).get("next"));
+    const requestedPath = new URLSearchParams(window.location.search).get("next");
+    const safeNextPath = getSafePostLoginPath(requestedPath);
     const callbackUrl = new URL("/auth/callback", window.location.origin);
-    callbackUrl.searchParams.set("next", nextPath);
+    if (safeNextPath) {
+      callbackUrl.searchParams.set("next", safeNextPath);
+    }
 
     try {
       const { error: resendError } = await createClient().auth.resend({

@@ -1,19 +1,27 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { CONTACT_SERVICES } from "@/lib/contact-services";
+import { profile } from "@/lib/data";
+
+const CUSTOM_SUBJECT = "__custom_subject__";
 
 type ContactFormProps = {
   contactEmail: string;
+  initialSubject: string | null;
 };
 
-export default function ContactForm({ contactEmail }: ContactFormProps) {
+export default function ContactForm({ contactEmail, initialSubject }: ContactFormProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState("");
+  const [selectedSubject, setSelectedSubject] = useState(initialSubject ?? "");
+  const [customSubject, setCustomSubject] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [busy, setBusy] = useState(false);
+  const isCustomSubject = selectedSubject === CUSTOM_SUBJECT;
+  const subject = isCustomSubject ? customSubject : selectedSubject;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,7 +48,8 @@ export default function ContactForm({ contactEmail }: ContactFormProps) {
 
       setName("");
       setEmail("");
-      setSubject("");
+      setSelectedSubject("");
+      setCustomSubject("");
       setMessage("");
       setSuccess(true);
     } catch {
@@ -82,17 +91,48 @@ export default function ContactForm({ contactEmail }: ContactFormProps) {
           placeholder="you@example.com"
         />
       </label>
-      <label>
+      <label htmlFor="subject-select">
         Subject
-        <input
-          name="subject"
-          maxLength={160}
-          value={subject}
-          onChange={(event) => setSubject(event.target.value)}
+        <select
+          id="subject-select"
+          value={selectedSubject}
+          onChange={(event) => setSelectedSubject(event.target.value)}
           required
-          placeholder="How can I help?"
-        />
+        >
+          <option value="" disabled>Select a subject...</option>
+          <optgroup label="Services">
+            {CONTACT_SERVICES.map((service) => (
+              <option key={service.slug} value={service.subject}>{service.label}</option>
+            ))}
+          </optgroup>
+          {profile.skills.map(({ group, items }) => (
+            <optgroup key={group} label={group}>
+              {items.map((skill) => {
+                const skillSubject = `Inquiry: ${skill}`;
+                return <option key={skill} value={skillSubject}>{skillSubject}</option>;
+              })}
+            </optgroup>
+          ))}
+          <option value={CUSTOM_SUBJECT}>Other (custom subject)</option>
+        </select>
       </label>
+      <input type="hidden" name="subject" value={subject} />
+      {isCustomSubject && (
+        <>
+          <p className="fine-print" aria-live="polite">Custom subject field shown below.</p>
+          <label htmlFor="custom-subject">
+            Custom subject
+            <input
+              id="custom-subject"
+              maxLength={160}
+              value={customSubject}
+              onChange={(event) => setCustomSubject(event.target.value)}
+              required
+              placeholder="Enter your subject"
+            />
+          </label>
+        </>
+      )}
       <label>
         Message
         <textarea
