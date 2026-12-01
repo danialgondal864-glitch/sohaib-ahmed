@@ -8,6 +8,8 @@ const PROJECT_IMAGES = [
   { keyword: "forex", path: "/images/forexcompanion.png" },
   { keyword: "bus", path: "/images/bus-tracking.png" },
   { keyword: "lead craft", path: "/images/lead-craft-ai.png" },
+  { keyword: "unified", path: "/images/unified-school.png" },
+  { keyword: "school", path: "/images/unified-school.png" },
   { keyword: "careerbridge", path: "/images/careerbridge.png" },
   { keyword: "paw", path: "/images/paw-favortees.png" }
 ];
