@@ -6,7 +6,7 @@ import { getPreferredLandingDestination, isPreferredLanding, type PreferredLandi
 import { requireUser } from "@/lib/auth/user";
 import type { createClient } from "@/lib/supabase/server";
 
-type ServerSupabaseClient = Awaited<ReturnType<typeof createClient>>;
+type ServerSupabaseClient = NonNullable<Awaited<ReturnType<typeof createClient>>>;
 
 async function saveOnboarding(
   supabase: ServerSupabaseClient,

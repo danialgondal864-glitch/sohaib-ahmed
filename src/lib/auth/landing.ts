@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getSafePostLoginPath, resolveAuthenticatedLanding } from "@/lib/auth/redirect";
 
-type ServerSupabaseClient = Awaited<ReturnType<typeof createClient>>;
+type ServerSupabaseClient = NonNullable<Awaited<ReturnType<typeof createClient>>>;
 
 export async function getUserPostAuthLanding(
   supabase: ServerSupabaseClient,
