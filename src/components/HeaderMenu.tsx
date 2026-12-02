@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, Terminal, X } from "lucide-react";
 import { HIRE_ME_HREF } from "@/lib/site-links";
 import { logout, switchPreferredLanding } from "@/app/auth/actions";
 
@@ -103,6 +103,10 @@ export default function HeaderMenu({ isAuthenticated, displayName, avatarUrl, sh
 
   return (
     <>
+      <Link className="brand" href="/" onClick={closeMenu}>
+        <span className="brand-mark"><Terminal size={19} /></span>
+        <span>SOHAIB<span className="accent">.</span></span>
+      </Link>
       <nav className={open ? "nav-links show" : "nav-links"} aria-label="Main navigation">
         {links.map(([name, href]) => (
           <Link key={href} href={href} onClick={closeMenu}>{name}</Link>

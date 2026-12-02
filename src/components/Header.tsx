@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import { Terminal } from "lucide-react";
 import HeaderMenu from "@/components/HeaderMenu";
 import { getOptionalUser } from "@/lib/auth/user";
 import { createClient } from "@/lib/supabase/server";
@@ -82,10 +80,6 @@ export default async function Header() {
   return (
     <header className="site-header">
       <div className="nav-wrap">
-        <Link className="brand" href="/">
-          <span className="brand-mark"><Terminal size={19} /></span>
-          <span>SOHAIB<span className="accent">.</span></span>
-        </Link>
         <HeaderMenu
           isAuthenticated={Boolean(session)}
           displayName={displayName}
