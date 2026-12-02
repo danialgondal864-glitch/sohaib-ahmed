@@ -83,6 +83,27 @@
   display: none;
 }
 
+.account-mode-switch {
+  display: grid;
+  gap: 2px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.account-mode-switch > span {
+  padding: 5px 10px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.account-mode-switch form button {
+  padding-left: 18px;
+}
+
 .account-menu-panel > a,
 .account-menu-panel form button,
 .mobile-account > a,
@@ -600,8 +621,7 @@
   box-shadow: 0 0 34px #2c9bc333;
 }
 
-.welcome-social-links,
-.welcome-question-actions {
+.welcome-social-links {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -628,83 +648,78 @@
   margin-bottom: 0;
 }
 
-.welcome-publication-grid {
+.welcome-intent-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
 
-.welcome-publication-grid form {
-  min-width: 0;
-}
-
-.welcome-publication-card {
-  width: 100%;
-  height: 100%;
+.welcome-intent-card {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 20px;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.welcome-intent-card h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.welcome-intent-card > p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.welcome-intent-card form {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.welcome-intent-card label {
+  color: #c8d5e4;
+  font-size: 12px;
+}
+
+.welcome-intent-card select {
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #2b3d52;
+  border-radius: 6px;
+  background: #091321;
   color: var(--text);
-  text-align: left;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  cursor: pointer;
-  transition: border-color .2s, transform .2s;
 }
 
-.welcome-publication-card:hover {
-  border-color: #3c829d;
-  transform: translateY(-2px);
+.welcome-intent-card select:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
 }
 
-.welcome-publication-card:focus-visible,
+.welcome-intent-card button {
+  width: 100%;
+  white-space: normal;
+}
+
 .welcome-social-links a:focus-visible {
   outline: 3px solid var(--cyan);
   outline-offset: 3px;
-}
-
-.welcome-publication-card > svg:first-child {
-  flex: 0 0 auto;
-  color: var(--cyan);
-}
-
-.welcome-publication-card > svg:last-child {
-  flex: 0 0 auto;
-  margin-left: auto;
-  color: #91a5ba;
-}
-
-.welcome-publication-card span {
-  display: grid;
-  gap: 5px;
-}
-
-.welcome-publication-card small {
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-.welcome-next-steps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.welcome-next-steps h2 {
-  font-size: 22px;
-}
-
-.welcome-next-steps > article > p:not(.eyebrow) {
-  color: var(--muted);
 }
 
 .welcome-finish {
   display: flex;
   justify-content: center;
   padding-bottom: 80px;
+}
+
+.welcome-finish form {
+  width: min(100%, 360px);
+}
+
+.welcome-finish button {
+  width: 100%;
 }
 
 @keyframes welcome-rise {
@@ -717,14 +732,15 @@
     animation: none;
   }
 
-  .welcome-publication-card {
-    transition: none;
-  }
 }
 
 @media (max-width: 850px) {
   .welcome-hero-inner {
     grid-template-columns: 1fr;
+  }
+
+  .welcome-intent-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -745,8 +761,7 @@
   }
 
   .welcome-skill-groups,
-  .welcome-publication-grid,
-  .welcome-next-steps {
+  .welcome-intent-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -971,4 +986,26 @@
   .home-project-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.contact-form select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #2b3d52;
+  border-radius: 6px;
+  background: #091321;
+  color: white;
+  font: inherit;
+}
+
+.contact-form select:focus-visible {
+  outline: 2px solid #43b8d0;
+  outline-offset: 2px;
+}
+
+.contact-form select option,
+.contact-form select optgroup {
+  background: #091321;
+  color: white;
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getSiteSettings } from "@/lib/settings";
+import { getContactService } from "@/lib/contact-services";
 import ContactForm from "./ContactForm";
 
 export const metadata: Metadata = {
@@ -14,7 +15,15 @@ export const metadata: Metadata = {
   }
 };
 
-export default async function Contact() {
+type ContactPageProps = {
+  searchParams: Promise<{ service?: string | string[] }>;
+};
+
+export default async function Contact({ searchParams }: ContactPageProps) {
+  const { service: requestedService } = await searchParams;
+  const service = typeof requestedService === "string"
+    ? getContactService(requestedService)
+    : null;
   const settings = await getSiteSettings();
   return (
     <div className="page-shell container">
@@ -50,7 +59,11 @@ export default async function Contact() {
           {/* TODO: add Calendly link */}
           <p className="fine-print">Public contact details can be updated in the administrator settings.</p>
         </div>
-        <ContactForm contactEmail={settings.contactEmail} />
+        <ContactForm
+          key={service?.slug ?? "default"}
+          contactEmail={settings.contactEmail}
+          initialSubject={service?.subject ?? null}
+        />
       </div>
     </div>
   );

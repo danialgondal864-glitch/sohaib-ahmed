@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabasePublishableKey, getSupabaseUrl } from "@/lib/supabase/public-env";
-import { resolvePostLoginPath } from "@/lib/auth/redirect";
+import { getUserPostAuthLanding } from "@/lib/auth/landing";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
@@ -23,9 +23,16 @@ export async function GET(request: NextRequest) {
         return NextResponse.redirect(new URL("/update-password", request.url));
       }
 
-      const welcomeUrl = new URL("/welcome", request.url);
-      welcomeUrl.searchParams.set("next", resolvePostLoginPath(requestedDestination));
-      return NextResponse.redirect(welcomeUrl);
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError) {
+        throw new Error(`Unable to verify the confirmed account: ${userError.message}`);
+      }
+      if (!user) {
+        return NextResponse.redirect(new URL("/login?error=auth-callback", request.url));
+      }
+
+      const destination = await getUserPostAuthLanding(supabase, user.id, requestedDestination);
+      return NextResponse.redirect(new URL(destination, request.url));
     }
   }
 
