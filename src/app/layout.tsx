@@ -30,6 +30,9 @@ export async function generateMetadata(): Promise<Metadata> {
       template: "%s | Sohaib Ahmed"
     },
     description: settings.seoDescription,
+    icons: {
+      icon: "/favicon.ico"
+    },
     openGraph: {
       title: "Sohaib Ahmed | Cloud and DevOps Engineer",
       description: settings.seoDescription,
