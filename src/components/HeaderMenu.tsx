@@ -16,6 +16,7 @@ const links = [
 
 type HeaderMenuProps = {
   isAuthenticated: boolean;
+  isAdmin: boolean;
   displayName: string | null;
   avatarUrl: string | null;
   showBlogLink: boolean;
@@ -40,7 +41,7 @@ function AccountAvatar({ displayName, avatarUrl }: { displayName: string | null;
   );
 }
 
-export default function HeaderMenu({ isAuthenticated, displayName, avatarUrl, showBlogLink }: HeaderMenuProps) {
+export default function HeaderMenu({ isAuthenticated, isAdmin, displayName, avatarUrl, showBlogLink }: HeaderMenuProps) {
   const [open, setOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement>(null);
@@ -80,6 +81,7 @@ export default function HeaderMenu({ isAuthenticated, displayName, avatarUrl, sh
   function renderAccountLinks() {
     return (
       <>
+        {isAdmin && <Link href="/admin" onClick={closeMenu}>Admin</Link>}
         <Link href="/dashboard" onClick={closeMenu}>Dashboard</Link>
         <div className="account-mode-switch">
           <span>Switch mode</span>
