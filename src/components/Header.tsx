@@ -8,6 +8,7 @@ export default async function Header() {
   let session: Awaited<ReturnType<typeof getOptionalUser>> = null;
   let displayName: string | null = null;
   let avatarUrl: string | null = null;
+  let isAdmin = false;
   let showBlogLink = false;
 
   try {
@@ -46,7 +47,7 @@ export default async function Header() {
     try {
       const { data: profile, error } = await session.supabase
         .from("profiles")
-        .select("display_name, full_name, avatar_url")
+        .select("display_name, full_name, avatar_url, role")
         .eq("id", session.user.id)
         .maybeSingle();
 
@@ -65,6 +66,7 @@ export default async function Header() {
         emailName
       ].find((name) => typeof name === "string" && name.trim().length > 0)?.trim() ?? "Account";
       avatarUrl = profile?.avatar_url ?? null;
+      isAdmin = profile?.role === "admin";
     } catch (error) {
       unstable_rethrow(error);
       console.error(
@@ -74,6 +76,7 @@ export default async function Header() {
       session = null;
       displayName = null;
       avatarUrl = null;
+      isAdmin = false;
     }
   }
 
@@ -82,6 +85,7 @@ export default async function Header() {
       <div className="nav-wrap">
         <HeaderMenu
           isAuthenticated={Boolean(session)}
+          isAdmin={isAdmin}
           displayName={displayName}
           avatarUrl={avatarUrl}
           showBlogLink={showBlogLink}
