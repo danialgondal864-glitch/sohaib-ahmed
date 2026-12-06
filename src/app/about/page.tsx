@@ -64,19 +64,19 @@ export default function About() {
           {[
             {
               group: "Cloud and DevOps",
-              items: ["AWS (EC2, S3, IAM)", "Oracle Cloud", "Docker", "Git and GitHub", "CI/CD pipelines", "Vercel"]
+              items: ["AWS (EC2, S3, IAM)", "Oracle Cloud", "Docker and containerization", "Git and GitHub", "CI/CD pipelines", "Vercel"]
             },
             {
-              group: "Linux administration",
+              group: "Linux Administration",
               items: ["Ubuntu", "CentOS", "Windows Server", "SSH", "File permissions", "Processes and services", "Cron jobs", "Monitoring", "Troubleshooting"]
             },
             {
               group: "Networking and security",
-              items: ["TCP/IP", "DNS", "HTTP/HTTPS", "Ports and firewalls", "IAM", "Virtualization", "Security fundamentals"]
+              items: ["Networking fundamentals", "TCP/IP", "DNS", "HTTP/HTTPS", "Ports and firewalls", "IAM", "Virtualization", "Security fundamentals"]
             },
             {
               group: "Scripting",
-              items: ["Bash", "Python", "JavaScript", "VS Code"]
+              items: ["Bash scripting", "Python", "JavaScript", "VS Code"]
             }
           ].map((skill) => (
             <div className="skill-card" key={skill.group}>
@@ -87,21 +87,7 @@ export default function About() {
             </div>
           ))}
         </div>
-      </section>
-
-      <section className="panel">
-        <p className="eyebrow">LEARNING NOW</p>
-        <h2>Learning now</h2>
-        <div className="tag-row">
-          {[
-            "Linux Administration",
-            "AWS Cloud Practitioner (In Progress)",
-            "Docker and containerization (In Progress)",
-            "Git and GitHub (Completed)",
-            "Bash scripting (Self Learning)",
-            "Networking fundamentals (Self Learning)"
-          ].map((item) => <span key={item}>{item}</span>)}
-        </div>
+        <p className="fine-print"><strong>AWS Cloud Practitioner</strong>: In progress</p>
       </section>
     </div>
   );
