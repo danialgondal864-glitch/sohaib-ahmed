@@ -116,6 +116,7 @@ Projects are managed in the administrator dashboard and are visible publicly onl
 1. Push this folder to a GitHub repository.
 2. In Vercel, import the repository.
 3. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `NEXT_PUBLIC_SITE_URL`, a high-entropy `CRON_SECRET`, `RESEND_API_KEY`, and `EMAIL_FROM` as Environment Variables. Keep the Supabase secret key and Resend API key private and server-only; use a sender address verified by Resend.
+   Contact-form notifications use `CONTACT_TO_EMAIL`; optional `CONTACT_FROM_EMAIL` overrides `EMAIL_FROM`. `NEXT_PUBLIC_SITE_URL` optionally adds the site link. Missing email settings or delivery failures do not affect saved contact submissions.
 4. Deploy.
 5. Add the Vercel production URL to Supabase Authentication → URL Configuration and allowed redirect URLs.
 6. Redeploy after changing environment variables.

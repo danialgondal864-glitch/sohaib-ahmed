@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
+import { notifyContactSubmission } from "@/lib/email";
 import { getSupabaseSecretKey } from "@/lib/supabase/server-env";
 
 export const runtime = "nodejs";
@@ -120,6 +121,15 @@ export async function POST(request: NextRequest) {
   } catch {
     console.error("Contact message service is unavailable.");
     return errorResponse(503, "service_unavailable", "Your message could not be sent. Please email directly.");
+  }
+
+  try {
+    const emailStatus = await notifyContactSubmission({ name, email, subject, message });
+    if (emailStatus === "not_configured") {
+      console.error("Contact message stored; email notification is not configured.");
+    }
+  } catch {
+    console.error("Contact message stored, but email notification failed unexpectedly.");
   }
 
   return NextResponse.json({ ok: true });

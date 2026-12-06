@@ -8,6 +8,7 @@ type EmailMessage = {
   to: string;
   subject: string;
   text: string;
+  from?: string;
 };
 
 function isConfigured(): boolean {
@@ -32,7 +33,7 @@ function publicLink(path: string): string {
 
 async function sendEmail(message: EmailMessage): Promise<EmailStatus> {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
+  const from = message.from ?? process.env.EMAIL_FROM;
   if (!apiKey || !from) {
     return "not_configured";
   }
@@ -61,10 +62,37 @@ async function sendEmail(message: EmailMessage): Promise<EmailStatus> {
   } catch (error) {
     console.error(
       "Email notification request failed.",
-      error instanceof Error ? error.message : "unknown_error"
+      error instanceof Error ? error.name : "unknown_error"
     );
     return "failed";
   }
+}
+
+export async function notifyContactSubmission({
+  name,
+  email,
+  subject,
+  message
+}: {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}): Promise<EmailStatus> {
+  const to = process.env.CONTACT_TO_EMAIL?.trim();
+  const from = process.env.CONTACT_FROM_EMAIL?.trim() || process.env.EMAIL_FROM?.trim();
+  if (!process.env.RESEND_API_KEY || !to || !from) {
+    return "not_configured";
+  }
+
+  const siteLink = process.env.NEXT_PUBLIC_SITE_URL ? publicLink("/") : "";
+  const siteLine = siteLink && siteLink !== "/" ? `\n\nWebsite: ${siteLink}` : "";
+  return sendEmail({
+    to,
+    from,
+    subject: "New contact form submission",
+    text: `A new contact form submission was received.\n\nName: ${name}\nEmail: ${email}\nSubject: ${subject}\n\n${message}${siteLine}`
+  });
 }
 
 async function sendToRecipients(recipients: string[], subject: string, text: string): Promise<EmailStatus> {
